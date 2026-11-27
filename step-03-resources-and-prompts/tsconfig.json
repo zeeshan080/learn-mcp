@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    // TypeScript only checks the code. Wrangler does the bundling, so nothing is emitted.
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    // Worker runtime types come from `wrangler types`, which writes worker-configuration.d.ts.
+    // The vitest-plugin types add `cloudflare:workers` test helpers for the test folder.
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "vitest.config.ts"]
+}

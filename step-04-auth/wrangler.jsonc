@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js compatibility
+  // is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  // Served only at its workers.dev address. No per-version preview addresses: sign-in is
+  // tied to one address (BETTER_AUTH_URL), and fewer public addresses means less to guard.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Lets you see each request's logs in the Cloudflare dashboard.
+  "observability": { "enabled": true },
+  // Where the notes live. KV is shared by every copy of the Worker, unlike memory.
+  // The id is a name for the namespace, not a secret.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "b070b76d903d4fb2b5c7fe6ef12f2fbc" }],
+  // Better Auth's own database: users, sessions, companies, members and connected apps.
+  // Only auth data goes here; business data goes to Neon from step 5.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth",
+      "database_id": "83ad67c1-38e2-420d-a26d-796f292aaeb7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Public settings. BETTER_AUTH_SECRET is a secret, set with `wrangler secret put`
+  // (and in .dev.vars locally), never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.zeeshan080.workers.dev"
+  }
+}

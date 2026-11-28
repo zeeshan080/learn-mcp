@@ -1,0 +1,175 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { env } from "cloudflare:workers";
+import { z } from "zod";
+import { withDb } from "./db";
+import {
+  answerQuestion,
+  compareDesigns,
+  COMPARISON_NAMES,
+  COMPARISONS,
+  describeSchema,
+  QUESTION_NAMES,
+  QUESTIONS,
+} from "./sales";
+import type { Identity } from "./tenant";
+
+// ---- Small helpers for the two kinds of reply ----
+
+/** A successful reply: a short text for people, plus typed data for the model and apps. */
+function ok<T extends Record<string, unknown>>(summary: string, data: T) {
+  return { content: [{ type: "text" as const, text: summary }], structuredContent: data };
+}
+
+/** A problem the model can act on. Returned (isError: true), not thrown, so the model reads it. */
+function problem(message: string) {
+  return { content: [{ type: "text" as const, text: message }], isError: true };
+}
+
+/**
+ * Runs a tool body, turning an unexpected failure into a clear, retryable error. The
+ * real error goes to the logs, never to the model, so no SQL or data leaks into a reply.
+ */
+async function guard<T>(body: () => Promise<T>) {
+  try {
+    return await body();
+  } catch (error) {
+    console.error("tool failed:", error instanceof Error ? error.message : "unknown error");
+    return problem("The sales database is not answering right now. Wait a moment and try again.");
+  }
+}
+
+/** Plain-text table of rows for the text part of a reply (the model also gets structuredContent). */
+function asLines(rows: Record<string, unknown>[]): string {
+  if (!rows.length) return "(no rows)";
+  return rows.map((r) => `- ${Object.entries(r).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(" / ") : String(v)}`).join(", ")}`).join("\n");
+}
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+const rows = z.array(z.record(z.string(), z.unknown()));
+
+/**
+ * Builds a brand-new MCP server for ONE request, for the person and company in `identity`
+ * (resolved from the verified token in index.ts). Every query below is scoped to
+ * identity.orgId, and no tool takes a company or user ID as input.
+ */
+export function createServer(identity: Identity): McpServer {
+  const server = new McpServer({ name: "stockroom-sales", version: "0.5.0" });
+
+  server.registerTool(
+    "describe_schema",
+    {
+      title: "Describe the sales database",
+      description:
+        "Describe the sales database: its tables (categories, products, customers, orders, order_items), their columns, primary and foreign keys, and rules. Use this to explain how the data is organized or why it is designed this way. It returns the design, not sales figures: use answer_business_question for numbers.",
+      outputSchema: z.object({
+        tables: z.array(
+          z.object({
+            table: z.string(),
+            columns: z.array(z.object({ name: z.string(), type: z.string(), required: z.boolean() })),
+            keys: z.array(z.string()),
+            rules: z.array(z.string()),
+          }),
+        ),
+      }),
+      annotations: READ_ONLY,
+    },
+    async () =>
+      guard(async () => {
+        const tables = await withDb((db) => describeSchema(db));
+        const text = tables
+          .map((t) => `${t.table}: ${t.columns.map((c) => c.name).join(", ")}\n  ${t.keys.join("\n  ")}`)
+          .join("\n");
+        return ok(text, { tables });
+      }),
+  );
+
+  server.registerTool(
+    "answer_business_question",
+    {
+      title: "Answer a sales question",
+      description:
+        "Answer one of a fixed set of sales questions about your company's own data, optionally for one month. Questions: " +
+        Object.entries(QUESTIONS)
+          .map(([name, about]) => `${name} (${about})`)
+          .join("; ") +
+        ". Pick the closest question; this tool can't run any other query.",
+      inputSchema: z.object({
+        question: z.enum(QUESTION_NAMES).describe("Which question to answer."),
+        month: z
+          .string()
+          .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use the form YYYY-MM, e.g. 2026-10.")
+          .optional()
+          .describe("Only orders in this month, as YYYY-MM (e.g. 2026-10 for October 2026). Leave out for all time."),
+        limit: z.number().int().min(1).max(20).default(5).describe("How many rows for 'top' and 'largest' questions, 1 to 20. Defaults to 5."),
+      }),
+      outputSchema: z.object({ question: z.string(), month: z.string().nullable(), rows }),
+      annotations: READ_ONLY,
+    },
+    async ({ question, month, limit }) =>
+      guard(async () => {
+        const result = await withDb((db) => answerQuestion(db, question, { orgId: identity.orgId, month, limit }));
+        const scope = month ? ` for ${month}` : "";
+        return ok(`${question}${scope}:\n${asLines(result)}`, { question, month: month ?? null, rows: result });
+      }),
+  );
+
+  server.registerTool(
+    "compare_designs",
+    {
+      title: "Compare the spreadsheet with the clean design",
+      description:
+        "Run the same question against the original messy spreadsheet (staging.flat_sales) and the normalized tables, side by side, to show the problems the spreadsheet causes. Comparisons: " +
+        Object.entries(COMPARISONS)
+          .map(([name, about]) => `${name} (${about})`)
+          .join("; ") +
+        ". Use it when someone asks why the data was reorganized, or why the old spreadsheet gave odd answers.",
+      inputSchema: z.object({ comparison: z.enum(COMPARISON_NAMES).describe("Which comparison to run.") }),
+      outputSchema: z.object({ comparison: z.string(), about: z.string(), spreadsheet: rows, normalized: rows }),
+      annotations: READ_ONLY,
+    },
+    async ({ comparison }) =>
+      guard(async () => {
+        const result = await withDb((db) => compareDesigns(db, comparison, identity.orgId));
+        const about = COMPARISONS[comparison];
+        const text = `${about}\n\nSpreadsheet (staging.flat_sales):\n${asLines(result.spreadsheet)}\n\nNormalized tables:\n${asLines(result.normalized)}`;
+        return ok(text, { comparison, about, ...result });
+      }),
+  );
+
+  server.registerTool(
+    "list_company_members",
+    {
+      title: "List company members",
+      description:
+        "List the people in your company with their role (admin or member) and when they joined. Only company admins can use this.",
+      outputSchema: z.object({
+        members: z.array(z.object({ name: z.string(), email: z.string(), role: z.string(), joinedAt: z.string() })),
+      }),
+      annotations: READ_ONLY,
+    },
+    async () =>
+      guard(async () => {
+        // The role was looked up in the database for this request (tenant.ts), not taken from the token.
+        if (identity.role !== "admin") {
+          return problem(
+            `403 Forbidden: only company admins can list members, and your role in this company is '${identity.role}'. Ask an admin of your company if you need this list.`,
+          );
+        }
+        const { results } = await env.AUTH_DB.prepare(
+          `SELECT u.name AS name, u.email AS email, m.role AS role, m.createdAt AS joinedAt
+             FROM member m JOIN user u ON u.id = m.userId
+            WHERE m.organizationId = ?
+            ORDER BY m.createdAt
+            LIMIT 100`,
+        )
+          .bind(identity.orgId)
+          .all<{ name: string; email: string; role: string; joinedAt: string | number }>();
+        const members = results.map((m) => ({ ...m, joinedAt: new Date(m.joinedAt).toISOString() }));
+        return ok(`${members.length} member(s) in your company:\n${members.map((m) => `- ${m.name} <${m.email}>: ${m.role}`).join("\n")}`, {
+          members,
+        });
+      }),
+  );
+
+  return server;
+}

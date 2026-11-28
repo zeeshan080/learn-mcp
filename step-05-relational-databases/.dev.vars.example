@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars for local development. .dev.vars is ignored by git.
+# A long random string, e.g. from: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
+# The local Worker's address, so sign-in redirects stay on your computer.
+BETTER_AUTH_URL=http://localhost:8787
+# Neon connection string for your dev branch (Neon console > Connect, pooled), e.g.
+# postgresql://USER:PASSWORD@ep-xxxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL=replace-me

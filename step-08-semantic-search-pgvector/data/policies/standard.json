@@ -1,0 +1,21 @@
+{
+  "profile": "standard",
+  "about": "Sales policies for a shared-tier distributor. Discounts top out at 10%.",
+  "documents": [
+    {
+      "id": "discounts",
+      "title": "Discount policy",
+      "text": "1. A sales rep may give a discount of up to 5% on any order without approval.\n2. A first order from a new customer may receive a discount of at most 10%, and it needs the sales manager's approval.\n3. No discount may ever exceed 10% of the order value.\n4. Orders above PKR 250,000 may get an extra 2% early-payment discount if paid within 7 days, within the 10% limit.\n5. Discounts do not apply to Saffron, which is always sold at list price."
+    },
+    {
+      "id": "returns",
+      "title": "Returns policy",
+      "text": "1. Unopened goods may be returned within 14 days of delivery for a full refund.\n2. Opened goods may be returned only if they are damaged or past their expiry date on arrival.\n3. Damaged goods must be reported with a photo within 48 hours of delivery.\n4. Refunds are paid as a credit note against the next order, not in cash.\n5. Spices and Saffron cannot be returned once opened, for hygiene reasons."
+    },
+    {
+      "id": "credit-terms",
+      "title": "Credit terms",
+      "text": "1. New customers pay cash on delivery for their first three orders.\n2. After three paid orders, a customer may get 30 days' credit up to PKR 200,000.\n3. A customer with an invoice more than 15 days overdue gets no new credit until it is paid.\n4. Credit limits above PKR 200,000 need the owner's written approval."
+    }
+  ]
+}

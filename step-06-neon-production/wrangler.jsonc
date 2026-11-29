@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js compatibility
+  // is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  // Served only at its workers.dev address. No per-version preview addresses: sign-in is
+  // tied to one address (BETTER_AUTH_URL), and fewer public addresses means less to guard.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Lets you see each request's logs in the Cloudflare dashboard.
+  "observability": { "enabled": true },
+  // Better Auth's own database: users, sessions, companies, members and connected apps.
+  // Each step has its own: Better Auth encrypts its signing keys with this Worker's
+  // BETTER_AUTH_SECRET, so two Workers with different secrets can't share one.
+  // Only auth data goes here. Sales data lives in Neon, reached through Hyperdrive.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-06",
+      "database_id": "e77e6ed7-415b-44dc-8201-2fd4bfa4530a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: a pool of warm connections to the Neon step-06 branch, as the
+  // least-privilege stockroom_app role. Query caching is OFF (see NOTES.md): the company
+  // is set inside each transaction, which a cache can't see, so a cached answer could reach
+  // the wrong company. Locally, Wrangler uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env file (the step-06-dev branch) instead.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "4525bfe27b0a45f2baa6df5538e4413f" }],
+  // Public settings. BETTER_AUTH_SECRET is a secret, set with `wrangler secret put`
+  // (and in .dev.vars locally), never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.zeeshan080.workers.dev"
+  }
+}

@@ -168,3 +168,7 @@ DATABASE_URL="$(npx neonctl connection-string step-05 --pooled)" npm run db:seed
 - Better Auth encrypts its signing keys with each Worker's secret, so two Workers can't share one auth database unless they share the secret. Each step gets its own D1.
 - Without connection pooling, every tool call pays for a fresh connection to Singapore (about half a second). Tests that make many calls needed a longer time limit. Hyperdrive in step 6 fixes this.
 - _(add your own)_
+
+## Fix added on 30 November 2026 (found in step 10)
+
+Better Auth is built on a server copy's first request and starts its setup in the background. If that first request was one that doesn't wait for it (a visit to `/`, `/login` or an unknown path), Cloudflare dropped the half-finished setup when the request ended, and every later request in that copy crashed with error 1101. `src/index.ts` now waits for the setup (`auth.$context`) on every request, and throws away a failed setup so the next request starts again. See step 10's NOTES.md for how it was found.

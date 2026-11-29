@@ -20,6 +20,10 @@ function getAuth() {
   auth ??= createAuth({ baseURL: env.BETTER_AUTH_URL, secret: env.BETTER_AUTH_SECRET, database: env.AUTH_DB });
   return auth;
 }
+function resetAuth() {
+  auth = undefined;
+  protectedMcp = undefined;
+}
 
 const handler = createMcpHandler(
   ({ authInfo }) => {
@@ -70,6 +74,17 @@ export default {
     const { pathname } = new URL(request.url);
 
     const auth = getAuth();
+    // Better Auth starts its setup (auth.$context) in the background when it's created. Wait
+    // for it here, in every request: on Workers a promise belongs to the request that created
+    // it, so if that request ended first (e.g. a visit to "/"), the setup would never finish
+    // and every later request in this isolate would fail (error 1101). If setup fails, forget
+    // it so the next request starts afresh. (Fix found in step 10.)
+    try {
+      await auth.$context;
+    } catch (error) {
+      resetAuth();
+      throw error;
+    }
     if (pathname === "/mcp") return getProtectedMcp()(request);
     // Better Auth's own endpoints, plus the discovery documents clients read after a 401.
     if (pathname.startsWith("/api/auth/") || pathname.startsWith("/.well-known/")) return auth.handler(request);

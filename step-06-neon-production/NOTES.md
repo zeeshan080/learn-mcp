@@ -112,3 +112,7 @@ OWNER_DATABASE_URL="$(npx neonctl connection-string step-06 --pooled)" npm run d
 - Row-level security fails safe: a forgotten company setting showed nothing rather than everything.
 - Neon's owner role has BYPASSRLS, so FORCE alone wouldn't protect the Worker if it used the owner. That's why the Worker needs its own role.
 - _(add your own)_
+
+## Fix added on 30 November 2026 (found in step 10)
+
+Better Auth is built on a server copy's first request and starts its setup in the background. If that first request was one that doesn't wait for it (a visit to `/`, `/login` or an unknown path), Cloudflare dropped the half-finished setup when the request ended, and every later request in that copy crashed with error 1101. `src/index.ts` now waits for the setup (`auth.$context`) on every request, and throws away a failed setup so the next request starts again. See step 10's NOTES.md for how it was found.

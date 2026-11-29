@@ -68,3 +68,7 @@ Production used the same commands with the production owner URLs (`step-07` and 
 - A dedicated database moves the risk from the rows to the routing, which is why the dedicated database keeps RLS too.
 - Small usability gaps (no way to switch accounts) block real work just as much as bugs do.
 - _(add your own)_
+
+## Fix added on 30 November 2026 (found in step 10)
+
+Better Auth is built on a server copy's first request and starts its setup in the background. If that first request was one that doesn't wait for it (a visit to `/`, `/login` or an unknown path), Cloudflare dropped the half-finished setup when the request ended, and every later request in that copy crashed with error 1101. `src/index.ts` now waits for the setup (`auth.$context`) on every request, and throws away a failed setup so the next request starts again. See step 10's NOTES.md for how it was found.

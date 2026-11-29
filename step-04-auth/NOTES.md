@@ -109,3 +109,7 @@ npm run deploy
 ```
 
 After changing Better Auth plugins in `src/auth.ts`, run `npm run auth:schema` to regenerate `migrations/0001_better_auth.sql` (or add a new migration file), then apply it locally and remotely.
+
+## Fix added on 30 November 2026 (found in step 10)
+
+Better Auth is built on a server copy's first request and starts its setup in the background. If that first request was one that doesn't wait for it (a visit to `/`, `/login` or an unknown path), Cloudflare dropped the half-finished setup when the request ended, and every later request in that copy crashed with error 1101. `src/index.ts` now waits for the setup (`auth.$context`) on every request, and throws away a failed setup so the next request starts again. See step 10's NOTES.md for how it was found.

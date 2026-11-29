@@ -1,0 +1,4 @@
+
+# Built widgets (npm run build:widgets)
+dist/
+src/widgets.generated.ts

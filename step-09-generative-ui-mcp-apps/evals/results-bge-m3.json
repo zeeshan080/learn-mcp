@@ -1,0 +1,82 @@
+{
+  "embedder": "bge-m3",
+  "threshold": 0.5,
+  "foundInTop3": 10,
+  "answerable": 10,
+  "correctAbstentions": 2,
+  "offTopic": 2,
+  "details": [
+    {
+      "id": "Q1",
+      "ok": true,
+      "best": 0.6991,
+      "note": "found"
+    },
+    {
+      "id": "Q2",
+      "ok": true,
+      "best": 0.5967,
+      "note": "found"
+    },
+    {
+      "id": "Q3",
+      "ok": true,
+      "best": 0.6912,
+      "note": "found"
+    },
+    {
+      "id": "Q4",
+      "ok": true,
+      "best": 0.6879,
+      "note": "found"
+    },
+    {
+      "id": "Q5",
+      "ok": true,
+      "best": 0.6758,
+      "note": "found"
+    },
+    {
+      "id": "Q6",
+      "ok": true,
+      "best": 0.3901,
+      "note": "abstained"
+    },
+    {
+      "id": "Q7",
+      "ok": true,
+      "best": 0.6986,
+      "note": "found"
+    },
+    {
+      "id": "Q8",
+      "ok": true,
+      "best": 0.7451,
+      "note": "found"
+    },
+    {
+      "id": "Q9",
+      "ok": true,
+      "best": 0.7278,
+      "note": "found"
+    },
+    {
+      "id": "Q10",
+      "ok": true,
+      "best": 0.6928,
+      "note": "found"
+    },
+    {
+      "id": "Q11",
+      "ok": true,
+      "best": 0.6868,
+      "note": "found"
+    },
+    {
+      "id": "Q12",
+      "ok": true,
+      "best": 0.4433,
+      "note": "abstained"
+    }
+  ]
+}

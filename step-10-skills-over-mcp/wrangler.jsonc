@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js compatibility
+  // is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  // Served only at its workers.dev address. No per-version preview addresses: sign-in is
+  // tied to one address (BETTER_AUTH_URL), and fewer public addresses means less to guard.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Lets you see each request's logs in the Cloudflare dashboard.
+  "observability": { "enabled": true },
+  // Better Auth's own database: users, sessions, companies, members and connected apps.
+  // Each step has its own: Better Auth encrypts its signing keys with this Worker's
+  // BETTER_AUTH_SECRET, so two Workers with different secrets can't share one.
+  // Only auth data goes here. Sales data lives in Neon, reached through Hyperdrive.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-10",
+      "database_id": "6e7e2cf0-a3b4-40d6-b985-1cee20eaea8a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pools of warm connections to Neon, as the
+  // least-privilege stockroom_app role. Query caching is OFF (see NOTES.md): the company
+  // is set inside each transaction, which a cache can't see, so a cached answer could reach
+  // the wrong company. Locally, Wrangler uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env file (the step-07-dev branch) instead.
+  // The tenant router (src/tenant-db.ts) picks one per company, from the tenants table:
+  //   HYPERDRIVE             the shared database (shared tier, row-level security)
+  //   HYPERDRIVE_ENTERPRISE  the enterprise company's own Neon project (dedicated tier)
+  // Locally, Wrangler reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .env.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "6712c0ce76174beb9cac5539fe5439f7" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "ebe37be01dea4c5b91e36b94eeda2a1f" }
+  ],
+  // Each company's settings, cached for 5 minutes under org:<orgId>:settings (tenantKey()).
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "cd9c31e275404fa799e19d06adcd7462" }],
+  // Workers AI, for embeddings (bge-m3, 1,024 numbers per text). Small daily use is free.
+  "ai": { "binding": "AI" },
+  // Public settings. BETTER_AUTH_SECRET is a secret, set with `wrangler secret put`
+  // (and in .dev.vars locally), never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-10.zeeshan080.workers.dev",
+    // Which embedder search uses. Tests set "test-hash" (deterministic, offline).
+    "EMBEDDER": "bge-m3"
+  }
+}

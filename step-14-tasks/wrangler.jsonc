@@ -1,0 +1,81 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-14",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js compatibility
+  // is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  // Served only at its workers.dev address. No per-version preview addresses: sign-in is
+  // tied to one address (BETTER_AUTH_URL), and fewer public addresses means less to guard.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Lets you see each request's logs in the Cloudflare dashboard.
+  "observability": { "enabled": true },
+  // Better Auth's own database: users, sessions, companies, members and connected apps.
+  // Each step has its own: Better Auth encrypts its signing keys with this Worker's
+  // BETTER_AUTH_SECRET, so two Workers with different secrets can't share one.
+  // Only auth data goes here. Sales data lives in Neon, reached through Hyperdrive.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-14",
+      "database_id": "9980dd0a-aa85-4e0a-a4e5-6992899d96b7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pools of warm connections to Neon, as the
+  // least-privilege stockroom_app role. Query caching is OFF (see NOTES.md): the company
+  // is set inside each transaction, which a cache can't see, so a cached answer could reach
+  // the wrong company. Locally, Wrangler uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env file (the step-07-dev branch) instead.
+  // The tenant router (src/tenant-db.ts) picks one per company, from the tenants table:
+  //   HYPERDRIVE             the shared database (shared tier, row-level security)
+  //   HYPERDRIVE_ENTERPRISE  the enterprise company's own Neon project (dedicated tier)
+  // Locally, Wrangler reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .env.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "fc0d489e63c140ab9931c688bc6f9813" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "bc199a66777a4a2a9bf3c4437b65dc6f" }
+  ],
+  // Each company's settings, cached for 5 minutes under org:<orgId>:settings (tenantKey()).
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "eea9dc4f74044f318c245b744cf297d0" }],
+  // Per-user state (step 11): one UserState Durable Object per user per company, named
+  // org:<orgId>:user:<userId> from the verified token. It holds the draft order and the
+  // write rate limit. Defined in this same Worker (src/user-state.ts), next to /mcp.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  // Creates the class the first time it's deployed. SQLite-backed objects are on every plan.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Background imports (step 12). bulk_import_orders sends batches to order-imports (this
+  // Worker is the producer) and the queue() handler in src/index.ts receives them (the consumer).
+  // The queue names carry the step number because each step is its own Worker.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-14-order-imports" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-14-order-imports",
+        // Up to 5 messages (each up to 50 rows) per call, or whatever arrived within 2 seconds.
+        "max_batch_size": 5,
+        "max_batch_timeout": 2,
+        // A message that keeps failing (the database not answering) is tried 3 more times,
+        // with a growing delay set in the handler, then moved to the dead-letter queue.
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-14-order-imports-dlq"
+      },
+      // The dead-letter queue is read too: its handler marks those rows as failed, so the
+      // import still finishes and the person sees what to send again.
+      { "queue": "learn-mcp-14-order-imports-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }
+    ]
+  },
+  // Durable jobs (step 13): the year-end sales report Workflow, defined in src/reports.ts
+  // and started by start_sales_report. Each run is one company's report for one year.
+  "workflows": [{ "name": "learn-mcp-14-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Workers AI, for embeddings (bge-m3, 1,024 numbers per text). Small daily use is free.
+  "ai": { "binding": "AI" },
+  // Public settings. BETTER_AUTH_SECRET is a secret, set with `wrangler secret put`
+  // (and in .dev.vars locally), never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-14.zeeshan080.workers.dev",
+    // Which embedder search uses. Tests set "test-hash" (deterministic, offline).
+    "EMBEDDER": "bge-m3"
+  }
+}

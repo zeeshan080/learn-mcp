@@ -1,0 +1,49 @@
+{
+  "name": "learn-mcp-step-16",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "npm run build && wrangler types && tsc",
+    "test": "npm run build && vitest run",
+    "auth:schema": "node scripts/generate-auth-schema.ts",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:seed": "node scripts/seed-company.ts",
+    "auth:migrate:local": "wrangler d1 migrations apply learn-mcp-auth-16 --local",
+    "auth:migrate:remote": "wrangler d1 migrations apply learn-mcp-auth-16 --remote",
+    "db:migrate:all": "node scripts/migrate-all.ts",
+    "db:seed:dedicated": "node scripts/seed-dedicated.ts",
+    "embed": "node scripts/embed.ts",
+    "eval:retrieval": "node scripts/eval-retrieval.ts",
+    "build:widgets": "node scripts/build-widgets.ts",
+    "build": "npm run build:widgets && npm run build:skills",
+    "build:skills": "node scripts/build-skills.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.28",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.9.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12",
+    "wrangler": "4.168.0"
+  }
+}

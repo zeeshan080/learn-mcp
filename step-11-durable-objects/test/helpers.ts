@@ -1,0 +1,116 @@
+import { env } from "cloudflare:workers";
+import { expect } from "vitest";
+import { serveMcp } from "../src/index";
+
+const PROTOCOL_VERSION = "2026-07-28";
+let nextId = 1;
+
+export interface RpcReply {
+  id: number;
+  result?: any; // any: these tests read many different result shapes
+  error?: { code: number; message: string };
+}
+
+/** A test person: their user ID, company ID and role. */
+export interface TestUser {
+  userId: string;
+  orgId: string;
+}
+
+/**
+ * Creates a person and puts them in a company with a role, straight in the auth database.
+ * (In real use, signing up does this; see databaseHooks in src/auth.ts.)
+ */
+export async function addUser(name: string, orgId: string, role: "admin" | "member", tier: "shared" | "dedicated" = "shared"): Promise<TestUser> {
+  const userId = `user-${name.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}`;
+  const now = Date.now();
+  await env.AUTH_DB.batch([
+    env.AUTH_DB.prepare("INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt) VALUES (?, ?, ?, 0, ?, ?)")
+      .bind(userId, name, `${userId}@example.com`, now, now),
+    env.AUTH_DB.prepare("INSERT OR IGNORE INTO organization (id, name, slug, createdAt) VALUES (?, ?, ?, ?)")
+      .bind(orgId, `${orgId} company`, orgId, now),
+    env.AUTH_DB.prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?, ?, ?, ?, ?)")
+      .bind(crypto.randomUUID(), orgId, userId, role, now),
+    // A dedicated company is routed to the enterprise database (see the tenants table).
+    ...(tier === "dedicated"
+      ? [env.AUTH_DB.prepare("INSERT OR IGNORE INTO tenants (org_id, tier, database_binding) VALUES (?, 'dedicated', 'HYPERDRIVE_ENTERPRISE')").bind(orgId)]
+      : []),
+  ]);
+  return { userId, orgId };
+}
+
+/** Changes a person's role in a company, as an admin would (e.g. demoting an admin). */
+export async function setRole(user: TestUser, role: "admin" | "member"): Promise<void> {
+  await env.AUTH_DB.prepare("UPDATE member SET role = ? WHERE organizationId = ? AND userId = ?").bind(role, user.orgId, user.userId).run();
+}
+
+/** The email addUser gave a test person. */
+export const emailOf = (user: TestUser) => `${user.userId}@example.com`;
+
+/** Removes a person from a company, as an admin would. */
+export async function removeFromCompany(user: TestUser): Promise<void> {
+  await env.AUTH_DB.prepare("DELETE FROM member WHERE organizationId = ? AND userId = ?").bind(user.orgId, user.userId).run();
+}
+
+/** The default person most tests act as: an admin of their own company. */
+let defaultUser: TestUser | undefined;
+async function getDefaultUser() {
+  defaultUser ??= await addUser("Tester", `org-tester-${crypto.randomUUID().slice(0, 8)}`, "admin");
+  return defaultUser;
+}
+
+/**
+ * Sends one MCP request as `user`, the way Claude or ChatGPT would AFTER their token was
+ * verified: it calls serveMcp with the claims a real token for that person would carry
+ * (`sub` = user, `org_id` = company). Token checking itself is tested in auth.test.ts.
+ */
+export async function rpc(
+  method: string,
+  params: Record<string, unknown> = {},
+  target?: string,
+  user?: TestUser,
+): Promise<RpcReply & { status: number }> {
+  const as = user ?? (await getDefaultUser());
+  const id = nextId++;
+  const headers: Record<string, string> = {
+    // Real requests always carry Host; the MCP handler checks it.
+    host: "localhost:8787",
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+    "mcp-protocol-version": PROTOCOL_VERSION,
+    "mcp-method": method,
+  };
+  if (target) headers["mcp-name"] = target;
+  const request = new Request("http://localhost:8787/mcp", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id,
+      method,
+      params: {
+        ...params,
+        _meta: {
+          "io.modelcontextprotocol/protocolVersion": PROTOCOL_VERSION,
+          "io.modelcontextprotocol/clientCapabilities": {},
+          "io.modelcontextprotocol/clientInfo": { name: "vitest", version: "1.0.0" },
+        },
+      },
+    }),
+  });
+  const response = await serveMcp(request, { sub: as.userId, org_id: as.orgId });
+  const reply = (await response.json()) as RpcReply;
+  if (response.status === 200) expect(reply.id).toBe(id);
+  return { ...reply, status: response.status };
+}
+
+/** Calls one tool as `user` (default: the test admin) and returns its result. */
+export async function callTool(name: string, args: Record<string, unknown>, user?: TestUser) {
+  const reply = await rpc("tools/call", { name, arguments: args }, name, user);
+  expect(reply.error).toBeUndefined();
+  return reply.result as {
+    isError?: boolean;
+    content: { type: string; text: string }[];
+    structuredContent?: any; // any: each tool returns a different shape
+  };
+}

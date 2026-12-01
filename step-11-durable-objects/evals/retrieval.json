@@ -1,0 +1,17 @@
+{
+  "about": "Six questions per company profile, in a user's own words: five that the policies answer (expected document and rule) and one they don't (expected: abstain). Q1 and Q7 are the same question; each company must get its own rule.",
+  "questions": [
+    { "id": "Q1",  "profile": "standard", "question": "Can I give a brand-new shop 12% off their first order?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "Q2",  "profile": "standard", "question": "A customer opened a box of tea and now wants their money back. Is that allowed?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "Q3",  "profile": "standard", "question": "How soon does a new customer have to pay us?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "id": "Q4",  "profile": "standard", "question": "Is there any price reduction on saffron?", "expect": { "document": "discounts", "line": 5 } },
+    { "id": "Q5",  "profile": "standard", "question": "A delivery arrived broken. What should the shop do?", "expect": { "document": "returns", "line": 3 } },
+    { "id": "Q6",  "profile": "standard", "question": "What is the office wifi password?", "expect": "abstain" },
+    { "id": "Q7",  "profile": "premium",  "question": "Can I give a brand-new shop 12% off their first order?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "Q8",  "profile": "premium",  "question": "How many days do shoppers have to bring back unopened items?", "expect": { "document": "returns", "line": 1 } },
+    { "id": "Q9",  "profile": "premium",  "question": "How much credit can a business customer get from us?", "expect": { "document": "credit-terms", "line": 1 } },
+    { "id": "Q10", "profile": "premium",  "question": "Do people with a loyalty card get anything extra?", "expect": { "document": "discounts", "line": 4 } },
+    { "id": "Q11", "profile": "premium",  "question": "Who has to sign off a credit limit above five lakh rupees?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "id": "Q12", "profile": "premium",  "question": "Can I bring my dog to the warehouse?", "expect": "abstain" }
+  ]
+}

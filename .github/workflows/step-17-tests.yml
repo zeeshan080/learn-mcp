@@ -1,0 +1,66 @@
+# Step 17: run the step's tests (unit, integration over MCP, cross-tenant suite) on every push
+# and pull request that touches step-17-testing-and-observability/.
+#
+# The tests talk to the Neon TEST branches (step-17-dev), never the live ones. Their connection
+# settings come from GitHub Actions secrets (repository Settings → Secrets and variables →
+# Actions), and are written to the git-ignored .env only inside the CI machine:
+#   STEP17_OWNER_DATABASE_URL, STEP17_OWNER_DATABASE_URL_ENTERPRISE,
+#   STEP17_CONNECTOR_URL, STEP17_CONNECTOR_URL_ENTERPRISE
+name: step-17 tests
+
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-tests.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-tests.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  # The suite resets test companies on the shared test branch: never run two at once.
+  group: step-17-tests
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+
+      - run: npm ci
+
+      - name: Write the test settings (from secrets, never printed)
+        env:
+          OWNER: ${{ secrets.STEP17_OWNER_DATABASE_URL }}
+          OWNER_ENT: ${{ secrets.STEP17_OWNER_DATABASE_URL_ENTERPRISE }}
+          CONNECTOR: ${{ secrets.STEP17_CONNECTOR_URL }}
+          CONNECTOR_ENT: ${{ secrets.STEP17_CONNECTOR_URL_ENTERPRISE }}
+        run: |
+          for v in OWNER OWNER_ENT CONNECTOR CONNECTOR_ENT; do
+            if [ -z "${!v}" ]; then echo "::error::The GitHub secret for $v is not set (see the comment at the top of this workflow)."; exit 1; fi
+          done
+          {
+            echo "OWNER_DATABASE_URL=$OWNER"
+            echo "OWNER_DATABASE_URL_ENTERPRISE=$OWNER_ENT"
+            echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=$CONNECTOR"
+            echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=$CONNECTOR_ENT"
+          } > .env
+          printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:8787\nCONFIRM_HMAC_KEY=%s\n' "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" > .dev.vars
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests (unit, integration over MCP, cross-tenant suite)
+        run: npm test

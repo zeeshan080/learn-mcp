@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-02",
+  "model": "claude-sonnet-5-5",
+  "server": "https://learn-mcp-step-17.zeeshan080.workers.dev",
+  "passed": 30,
+  "total": 30,
+  "cost_usd": 0.2205,
+  "outcomes": [
+    {
+      "id": "orders-recent",
+      "prompt": "Show me our 10 most recent orders.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "args": {
+        "limit": 10
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9878,
+      "tokens": {
+        "input": 159,
+        "output": 523,
+        "cacheRead": 10274,
+        "cacheWrite": 10915
+      }
+    },
+    {
+      "id": "orders-customer",
+      "prompt": "What orders did Karachi Foods place in October 2026?",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "args": {
+        "customer": "Karachi Foods",
+        "from": "2026-10-01",
+        "to": "2026-10-31",
+        "limit": 50
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8668,
+      "tokens": {
+        "input": 164,
+        "output": 306,
+        "cacheRead": 20548,
+        "cacheWrite": 460
+      }
+    },
+    {
+      "id": "trend-monthly",
+      "prompt": "How have our sales been trending month by month this year?",
+      "expected": "get_sales_summary or answer_business_question",
+      "chosen": "get_sales_summary",
+      "args": {
+        "group_by": "month"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10471,
+      "tokens": {
+        "input": 160,
+        "output": 600,
+        "cacheRead": 20548,
+        "cacheWrite": 501
+      }
+    },
+    {
+      "id": "top-products",
+      "prompt": "Which products bring in the most revenue?",
+      "expected": "get_sales_summary or answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "top_products"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8023,
+      "tokens": {
+        "input": 158,
+        "output": 340,
+        "cacheRead": 20548,
+        "cacheWrite": 356
+      }
+    },
+    {
+      "id": "top-customers",
+      "prompt": "Who are our top 5 customers by revenue?",
+      "expected": "answer_business_question or get_sales_summary",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "top_customers",
+        "limit": 5
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6489,
+      "tokens": {
+        "input": 161,
+        "output": 361,
+        "cacheRead": 20548,
+        "cacheWrite": 431
+      }
+    },
+    {
+      "id": "avg-order",
+      "prompt": "What's our average order value?",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "average_order_value"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6449,
+      "tokens": {
+        "input": 153,
+        "output": 121,
+        "cacheRead": 20548,
+        "cacheWrite": 247
+      }
+    },
+    {
+      "id": "slow-movers",
+      "prompt": "Which products are hardly selling at all?",
+      "expected": "answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "slow_moving_products"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 5847,
+      "tokens": {
+        "input": 158,
+        "output": 305,
+        "cacheRead": 20548,
+        "cacheWrite": 321
+      }
+    },
+    {
+      "id": "month-compare",
+      "prompt": "How did October 2026 go compared with September?",
+      "expected": "get_sales_summary or answer_business_question",
+      "chosen": "answer_business_question",
+      "args": {
+        "question": "monthly_revenue",
+        "month": "2026-10"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9222,
+      "tokens": {
+        "input": 159,
+        "output": 510,
+        "cacheRead": 20548,
+        "cacheWrite": 770
+      }
+    },
+    {
+      "id": "schema",
+      "prompt": "Explain how our sales database is organised: which tables are there and how do they connect?",
+      "expected": "describe_schema",
+      "chosen": "describe_schema",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 9926,
+      "tokens": {
+        "input": 170,
+        "output": 688,
+        "cacheRead": 20548,
+        "cacheWrite": 750
+      }
+    },
+    {
+      "id": "design-compare",
+      "prompt": "Show me why the old sales spreadsheet gave wrong revenue by city compared with the new tables.",
+      "expected": "compare_designs",
+      "chosen": "compare_designs",
+      "args": {
+        "comparison": "revenue_by_city"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 11164,
+      "tokens": {
+        "input": 178,
+        "output": 818,
+        "cacheRead": 20548,
+        "cacheWrite": 659
+      }
+    },
+    {
+      "id": "order-form",
+      "prompt": "I want to place an order for Quetta Wholesale but I haven't decided what to order yet.",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "args": {
+        "customer": "Quetta Wholesale"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 4795,
+      "tokens": {
+        "input": 175,
+        "output": 165,
+        "cacheRead": 20548,
+        "cacheWrite": 273
+      }
+    },
+    {
+      "id": "order-create",
+      "prompt": "Create an order for Quetta Wholesale: 5 Saffron 1g and 2 Basmati Rice 5kg.",
+      "expected": "create_order",
+      "chosen": "create_order",
+      "args": {
+        "customer": "Quetta Wholesale",
+        "items": [
+          {
+            "product": "Saffron 1g",
+            "quantity": 5
+          },
+          {
+            "product": "Basmati Rice 5kg",
+            "quantity": 2
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7699,
+      "tokens": {
+        "input": 187,
+        "output": 252,
+        "cacheRead": 20548,
+        "cacheWrite": 389
+      }
+    },
+    {
+      "id": "order-cancel",
+      "prompt": "Cancel order SO-1170.",
+      "expected": "cancel_order",
+      "chosen": "cancel_order",
+      "args": {
+        "order_ref": "SO-1170"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8546,
+      "tokens": {
+        "input": 157,
+        "output": 165,
+        "cacheRead": 20548,
+        "cacheWrite": 635
+      }
+    },
+    {
+      "id": "draft-start",
+      "prompt": "Start a draft order for Lahore Traders, I'll add products as the customer calls.",
+      "expected": "add_to_draft",
+      "chosen": "add_to_draft",
+      "args": {
+        "customer": "Lahore Traders"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7131,
+      "tokens": {
+        "input": 173,
+        "output": 149,
+        "cacheRead": 20548,
+        "cacheWrite": 278
+      }
+    },
+    {
+      "id": "draft-view",
+      "prompt": "What's in my draft order right now?",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 3559,
+      "tokens": {
+        "input": 156,
+        "output": 105,
+        "cacheRead": 20548,
+        "cacheWrite": 220
+      }
+    },
+    {
+      "id": "draft-submit",
+      "prompt": "Place my draft order now.",
+      "expected": "submit_draft or view_draft",
+      "chosen": "submit_draft",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 5845,
+      "tokens": {
+        "input": 154,
+        "output": 111,
+        "cacheRead": 20548,
+        "cacheWrite": 214
+      }
+    },
+    {
+      "id": "policy",
+      "prompt": "A customer wants to return damaged goods. What does our policy say?",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "args": {
+        "question": "A customer wants to return damaged goods"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7956,
+      "tokens": {
+        "input": 166,
+        "output": 311,
+        "cacheRead": 20548,
+        "cacheWrite": 391
+      }
+    },
+    {
+      "id": "product-search",
+      "prompt": "Do we sell anything that's good for making biryani?",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "args": {
+        "description": "something for making biryani"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6087,
+      "tokens": {
+        "input": 162,
+        "output": 224,
+        "cacheRead": 20548,
+        "cacheWrite": 509
+      }
+    },
+    {
+      "id": "members",
+      "prompt": "Who are the members of my company and what are their roles?",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 3585,
+      "tokens": {
+        "input": 161,
+        "output": 66,
+        "cacheRead": 20548,
+        "cacheWrite": 228
+      }
+    },
+    {
+      "id": "invite",
+      "prompt": "Add ali@example.com to my company as a member.",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "args": {
+        "email": "ali@example.com",
+        "role": "member"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 5102,
+      "tokens": {
+        "input": 161,
+        "output": 161,
+        "cacheRead": 20548,
+        "cacheWrite": 301
+      }
+    },
+    {
+      "id": "remove",
+      "prompt": "Remove sara@example.com from my company.",
+      "expected": "remove_member",
+      "chosen": "remove_member",
+      "args": {
+        "email": "sara@example.com"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 4832,
+      "tokens": {
+        "input": 159,
+        "output": 106,
+        "cacheRead": 20548,
+        "cacheWrite": 617
+      }
+    },
+    {
+      "id": "settings-read",
+      "prompt": "What currency do we report sales in?",
+      "expected": "get_company_settings",
+      "chosen": "get_company_settings",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 6833,
+      "tokens": {
+        "input": 156,
+        "output": 93,
+        "cacheRead": 20548,
+        "cacheWrite": 215
+      }
+    },
+    {
+      "id": "settings-write",
+      "prompt": "Change our reporting currency to USD.",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "args": {
+        "currency": "USD"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 4126,
+      "tokens": {
+        "input": 158,
+        "output": 118,
+        "cacheRead": 20548,
+        "cacheWrite": 617
+      }
+    },
+    {
+      "id": "playbook-read",
+      "prompt": "What's our monthly sales target and do any orders need sign-off?",
+      "expected": "get_company_playbook",
+      "chosen": "get_company_playbook",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 5444,
+      "tokens": {
+        "input": 166,
+        "output": 240,
+        "cacheRead": 20548,
+        "cacheWrite": 351
+      }
+    },
+    {
+      "id": "playbook-write",
+      "prompt": "Set our monthly sales target to 800,000.",
+      "expected": "update_company_playbook",
+      "chosen": "update_company_playbook",
+      "args": {
+        "monthly_sales_target": 800000
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 4184,
+      "tokens": {
+        "input": 161,
+        "output": 127,
+        "cacheRead": 20548,
+        "cacheWrite": 630
+      }
+    },
+    {
+      "id": "import",
+      "prompt": "Import these old orders:",
+      "expected": "bulk_import_orders",
+      "chosen": "bulk_import_orders",
+      "args": {
+        "csv": "order_number,order_date,customer,product,quantity,unit_price\nOLD-1,2025-03-01,Karachi Foods,Saffron 1g,2,900"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10447,
+      "tokens": {
+        "input": 210,
+        "output": 371,
+        "cacheRead": 31203,
+        "cacheWrite": 531
+      }
+    },
+    {
+      "id": "report",
+      "prompt": "Build me a year-end sales report for 2026.",
+      "expected": "generate_sales_report or start_sales_report",
+      "chosen": "generate_sales_report",
+      "args": {
+        "year": 2026
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 20893,
+      "tokens": {
+        "input": 171,
+        "output": 684,
+        "cacheRead": 74787,
+        "cacheWrite": 1058
+      }
+    },
+    {
+      "id": "events",
+      "prompt": "Has anything happened recently, like new orders or hitting our target?",
+      "expected": "list_recent_events or list_orders",
+      "chosen": "list_recent_events",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 4678,
+      "tokens": {
+        "input": 166,
+        "output": 157,
+        "cacheRead": 20548,
+        "cacheWrite": 282
+      }
+    },
+    {
+      "id": "companies",
+      "prompt": "Which companies do I belong to in Stockroom?",
+      "expected": "list_my_companies",
+      "chosen": "list_my_companies",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 3305,
+      "tokens": {
+        "input": 162,
+        "output": 124,
+        "cacheRead": 20548,
+        "cacheWrite": 245
+      }
+    },
+    {
+      "id": "import-status",
+      "prompt": "How is my latest order import going?",
+      "expected": "get_import_status",
+      "chosen": "get_import_status",
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 4809,
+      "tokens": {
+        "input": 155,
+        "output": 142,
+        "cacheRead": 20548,
+        "cacheWrite": 252
+      }
+    }
+  ]
+}

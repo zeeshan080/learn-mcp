@@ -35,7 +35,9 @@ What went wrong first:
 
 ## Pipeline run
 
-_(filled in after the first push: test, staging, approval, production)_
+**First run** (commit 53b2817): **test** green; **staging** green (gradual release, cross-tenant check 6 of 6, evals 30 of 30, $0.23); **production** waited for my approval, then **rolled itself back**: the release script's first check of the new version ran before Cloudflare had spread the new 10% split, so the old version answered and the script treated that as a failure. Production stayed on the working version the whole time, so the automatic rollback was tested for real, by accident. Fix: the script now waits up to 2 minutes for the new version to be reachable (retrying every 5 seconds) before judging it; real failures still roll back at once. Tested on staging, then pushed again.
+
+**Second run:** _(result)_
 
 ## Practice rollback
 

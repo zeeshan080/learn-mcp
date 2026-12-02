@@ -53,6 +53,11 @@ function liveVersions(): { id: string; percentage: number }[] {
   }
 }
 
+/** Answered by another version: the new split hasn't reached that part of Cloudflare's network yet. */
+const NOT_ROUTED_YET = "not routed yet";
+/** How long a new split may take to reach Cloudflare's network before that counts as a failure. */
+const ROUTING_GRACE_MS = 2 * 60_000;
+
 /** One round of checks, sent to one version only (or to whatever serves, if id is undefined). */
 async function healthy(id?: string): Promise<string | null> {
   const headers: Record<string, string> = id ? { "Cloudflare-Workers-Version-Overrides": `${WORKER}="${id}"` } : {};
@@ -60,7 +65,7 @@ async function healthy(id?: string): Promise<string | null> {
     const health = await fetch(`${BASE}/health`, { headers });
     const body = (await health.json()) as { ok?: boolean; environment?: string; version?: { id?: string } };
     if (!health.ok || body.environment !== environment) return `/health answered ${health.status} for ${body.environment}`;
-    if (id && body.version?.id !== id) return `/health was served by ${body.version?.id}, not ${id}`;
+    if (id && body.version?.id !== id) return `${NOT_ROUTED_YET}: /health was served by ${body.version?.id}, not ${id}`;
     const discovery = await fetch(`${BASE}/.well-known/oauth-protected-resource/mcp`, { headers });
     if (discovery.status !== 200) return `sign-in discovery answered ${discovery.status}`;
     const mcp = await fetch(`${BASE}/mcp`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: "{}" });
@@ -106,13 +111,23 @@ async function main() {
   wrangler("versions", "deploy", `${id}@${CANARY_PERCENT}%`, `${old}@${100 - CANARY_PERCENT}%`, "--yes", "--message", `canary ${tag}`);
   console.log(`Canary: ${CANARY_PERCENT}% of traffic to ${id}, watching for ${CANARY_MINUTES} minute(s)...`);
 
-  const until = Date.now() + CANARY_MINUTES * 60_000;
-  let problem: string | null = null;
-  do {
+  // First wait until the new version is reachable: a new split takes a little while to reach
+  // all of Cloudflare's network, and until then the override header lands on the old version.
+  // (The first production release rolled itself back for exactly this reason.) Only a real
+  // failure, or still not reachable after ROUTING_GRACE_MS, counts as a problem.
+  const reachableBy = Date.now() + ROUTING_GRACE_MS;
+  let problem = await healthy(id);
+  while (problem?.startsWith(NOT_ROUTED_YET) && Date.now() < reachableBy) {
+    await sleep(5_000);
     problem = await healthy(id);
-    if (problem) break;
-    if (Date.now() < until) await sleep(15_000);
-  } while (Date.now() < until);
+  }
+  if (!problem) console.log("The new version answers; watching it...");
+
+  const until = Date.now() + CANARY_MINUTES * 60_000;
+  while (!problem && Date.now() < until) {
+    await sleep(15_000);
+    problem = await healthy(id);
+  }
 
   if (problem) {
     wrangler("versions", "deploy", `${old}@100%`, "--yes", "--message", `automatic rollback of ${tag}: ${problem}`);

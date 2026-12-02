@@ -26,7 +26,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: step-17-testing-and-observability
@@ -64,4 +64,8 @@ jobs:
         run: npm run typecheck
 
       - name: Tests (unit, integration over MCP, cross-tenant suite)
+        # 4 minutes a test here (60 seconds locally): the runner is in the US, the test
+        # database in Singapore, so the slowest tests (many queries in a row) need longer.
+        env:
+          TEST_TIMEOUT_MS: "240000"
         run: npm test

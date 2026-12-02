@@ -22,6 +22,12 @@
 - **Observability:** Workers Logs and **traces** on (`wrangler.jsonc`); one JSON line per tool call (from step 16); **spans** for `db.transaction`, `queue.send` and `workflow.create` (`src/observability.ts`); and **[OBSERVABILITY.md](OBSERVABILITY.md)**, where to look for each kind of problem.
 - **CI:** `.github/workflows/step-17-tests.yml` runs the type-check and all the tests on every push that touches this step, using GitHub secrets for the test branches.
 
+## CI: what went wrong first, and why
+
+1. **Type-check failed** in 32 seconds: `wrangler types` takes the Worker's settings from `.dev.vars`, and the one CI writes lacked `EVAL_TOKEN_SECRET`. Fixed by writing a throwaway value for it in CI.
+2. **6 of 190 tests timed out** (60 s), all of them the ones with many database calls in a row (50-order imports, the draft order, 20 writes for the rate limit). GitHub's machines run in the **US**; the Neon test branches are in **Singapore**, so every round trip is about 4 times slower than from my laptop. Fixed by giving tests 4 minutes **on CI only** (`TEST_TIMEOUT_MS`); locally it stays 60 seconds.
+3. Earlier, the tests needed a Cloudflare login to start (the Workers AI binding opened a remote connection), which CI doesn't have. Fixed with `remoteBindings: false`; the tests use the offline test embedder anyway.
+
 ## Eval results
 
 First automated run, 2 December 2026 (`evals/results-2026-12-02.md` and `.json`): **30 of 30 passed** with `claude-sonnet-5-5` at effort medium, through the MCP connector against the live step 17 server. Claude chose an expected tool, with the expected key arguments, for every prompt, across all 31 tools. **The run cost $0.22**: the tool list is prompt-cached after the first prompt, so 29 of the 30 requests read it from the cache.

@@ -24,6 +24,10 @@ for (const binding of ["HYPERDRIVE", "HYPERDRIVE_ENTERPRISE"]) {
   process.env[`CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_${binding}`] = localHyperdrive(binding);
 }
 
+// 60 seconds locally. CI sets TEST_TIMEOUT_MS higher: GitHub's machines are in the US and the
+// Neon test branches in Singapore, so each database round trip takes about 4 times longer there.
+const timeoutMs = Number(process.env.TEST_TIMEOUT_MS) || 60_000;
+
 export default defineConfig(async () => ({
   plugins: [
     cloudflareTest({
@@ -49,5 +53,5 @@ export default defineConfig(async () => ({
     }),
   ],
   // Tests talk to Neon in Singapore over the internet, so give them time.
-  test: { globalSetup: ["./test/global-setup.ts"], setupFiles: ["./test/setup.ts"], testTimeout: 60_000, hookTimeout: 60_000 },
+  test: { globalSetup: ["./test/global-setup.ts"], setupFiles: ["./test/setup.ts"], testTimeout: timeoutMs, hookTimeout: timeoutMs },
 }));

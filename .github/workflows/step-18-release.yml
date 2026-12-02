@@ -16,12 +16,13 @@
 # reach its own environment's databases.
 name: step-18 release
 
+# Notes and screenshots (.md, .png) don't start a release: nothing that runs has changed.
 on:
   push:
     branches: [main]
-    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18-release.yml"]
+    paths: ["step-18-deploy-and-test/**", "!step-18-deploy-and-test/**/*.md", "!step-18-deploy-and-test/**/*.png", ".github/workflows/step-18-release.yml"]
   pull_request:
-    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18-release.yml"]
+    paths: ["step-18-deploy-and-test/**", "!step-18-deploy-and-test/**/*.md", "!step-18-deploy-and-test/**/*.png", ".github/workflows/step-18-release.yml"]
   workflow_dispatch: {}
 
 permissions:

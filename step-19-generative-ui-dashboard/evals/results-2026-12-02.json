@@ -1,0 +1,1257 @@
+{
+  "date": "2026-12-02",
+  "set": "all",
+  "model": "claude-sonnet-5-5",
+  "server": "https://learn-mcp-step-19-staging.zeeshan080.workers.dev",
+  "passed": 50,
+  "total": 50,
+  "cost_usd": 0.4641,
+  "outcomes": [
+    {
+      "id": "orders-recent",
+      "prompt": "Show me our 10 most recent orders.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "widget": "orders-table",
+      "args": {
+        "limit": 10
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9652,
+      "tokens": {
+        "input": 159,
+        "output": 553,
+        "cacheRead": 11884,
+        "cacheWrite": 12528
+      }
+    },
+    {
+      "id": "orders-customer",
+      "prompt": "What orders did Karachi Foods place in October 2026?",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "widget": "orders-table",
+      "args": {
+        "customer": "Karachi Foods",
+        "from": "2026-10-01",
+        "to": "2026-10-31",
+        "limit": 50
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8985,
+      "tokens": {
+        "input": 164,
+        "output": 323,
+        "cacheRead": 23768,
+        "cacheWrite": 460
+      }
+    },
+    {
+      "id": "trend-monthly",
+      "prompt": "How have our sales been trending month by month this year?",
+      "expected": "get_sales_summary or answer_business_question or show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_year",
+        "panels": [
+          {
+            "kind": "chart",
+            "by": "month",
+            "measure": "revenue"
+          },
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "average_order_value"
+            ]
+          }
+        ],
+        "title": "Monthly sales trend this year"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10878,
+      "tokens": {
+        "input": 160,
+        "output": 673,
+        "cacheRead": 23768,
+        "cacheWrite": 583
+      }
+    },
+    {
+      "id": "top-products",
+      "prompt": "Which products bring in the most revenue?",
+      "expected": "get_sales_summary or answer_business_question or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "top_products"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7138,
+      "tokens": {
+        "input": 158,
+        "output": 366,
+        "cacheRead": 23768,
+        "cacheWrite": 356
+      }
+    },
+    {
+      "id": "top-customers",
+      "prompt": "Who are our top 5 customers by revenue?",
+      "expected": "answer_business_question or get_sales_summary or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "top_customers",
+        "limit": 5
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10153,
+      "tokens": {
+        "input": 161,
+        "output": 395,
+        "cacheRead": 23768,
+        "cacheWrite": 431
+      }
+    },
+    {
+      "id": "avg-order",
+      "prompt": "What's our average order value?",
+      "expected": "answer_business_question or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "average_order_value"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 5884,
+      "tokens": {
+        "input": 153,
+        "output": 115,
+        "cacheRead": 23768,
+        "cacheWrite": 247
+      }
+    },
+    {
+      "id": "slow-movers",
+      "prompt": "Which products are hardly selling at all?",
+      "expected": "answer_business_question or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "slow_moving_products",
+        "limit": 10
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7530,
+      "tokens": {
+        "input": 158,
+        "output": 476,
+        "cacheRead": 23768,
+        "cacheWrite": 437
+      }
+    },
+    {
+      "id": "month-compare",
+      "prompt": "How did October 2026 go compared with September?",
+      "expected": "get_sales_summary or answer_business_question or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "monthly_revenue",
+        "month": "2026-10"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8492,
+      "tokens": {
+        "input": 159,
+        "output": 519,
+        "cacheRead": 23768,
+        "cacheWrite": 770
+      }
+    },
+    {
+      "id": "schema",
+      "prompt": "Explain how our sales database is organised: which tables are there and how do they connect?",
+      "expected": "describe_schema",
+      "chosen": "describe_schema",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 11271,
+      "tokens": {
+        "input": 170,
+        "output": 822,
+        "cacheRead": 23768,
+        "cacheWrite": 750
+      }
+    },
+    {
+      "id": "design-compare",
+      "prompt": "Show me why the old sales spreadsheet gave wrong revenue by city compared with the new tables.",
+      "expected": "compare_designs",
+      "chosen": "compare_designs",
+      "widget": null,
+      "args": {
+        "comparison": "revenue_by_city"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 11380,
+      "tokens": {
+        "input": 178,
+        "output": 737,
+        "cacheRead": 23768,
+        "cacheWrite": 659
+      }
+    },
+    {
+      "id": "order-form",
+      "prompt": "I want to place an order for Quetta Wholesale but I haven't decided what to order yet.",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "widget": "order-form",
+      "args": {
+        "customer": "Quetta Wholesale"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6744,
+      "tokens": {
+        "input": 175,
+        "output": 164,
+        "cacheRead": 23768,
+        "cacheWrite": 273
+      }
+    },
+    {
+      "id": "order-create",
+      "prompt": "Create an order for Quetta Wholesale: 5 Saffron 1g and 2 Basmati Rice 5kg.",
+      "expected": "create_order",
+      "chosen": "create_order",
+      "widget": null,
+      "args": {
+        "customer": "Quetta Wholesale",
+        "items": [
+          {
+            "product": "Saffron 1g",
+            "quantity": 5
+          },
+          {
+            "product": "Basmati Rice 5kg",
+            "quantity": 2
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9523,
+      "tokens": {
+        "input": 187,
+        "output": 251,
+        "cacheRead": 23768,
+        "cacheWrite": 389
+      }
+    },
+    {
+      "id": "order-cancel",
+      "prompt": "Cancel order SO-1170.",
+      "expected": "cancel_order",
+      "chosen": "cancel_order",
+      "widget": null,
+      "args": {
+        "order_ref": "SO-1170"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8781,
+      "tokens": {
+        "input": 157,
+        "output": 162,
+        "cacheRead": 23768,
+        "cacheWrite": 637
+      }
+    },
+    {
+      "id": "draft-start",
+      "prompt": "Start a draft order for Lahore Traders, I'll add products as the customer calls.",
+      "expected": "add_to_draft",
+      "chosen": "add_to_draft",
+      "widget": null,
+      "args": {
+        "customer": "Lahore Traders"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8217,
+      "tokens": {
+        "input": 173,
+        "output": 131,
+        "cacheRead": 23768,
+        "cacheWrite": 278
+      }
+    },
+    {
+      "id": "draft-view",
+      "prompt": "What's in my draft order right now?",
+      "expected": "view_draft",
+      "chosen": "view_draft",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 3502,
+      "tokens": {
+        "input": 156,
+        "output": 112,
+        "cacheRead": 23768,
+        "cacheWrite": 220
+      }
+    },
+    {
+      "id": "draft-submit",
+      "prompt": "Place my draft order now.",
+      "expected": "submit_draft or view_draft",
+      "chosen": "submit_draft",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 6507,
+      "tokens": {
+        "input": 154,
+        "output": 182,
+        "cacheRead": 23768,
+        "cacheWrite": 214
+      }
+    },
+    {
+      "id": "policy",
+      "prompt": "A customer wants to return damaged goods. What does our policy say?",
+      "expected": "search_sales_policy",
+      "chosen": "search_sales_policy",
+      "widget": null,
+      "args": {
+        "question": "A customer wants to return damaged goods"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6921,
+      "tokens": {
+        "input": 166,
+        "output": 285,
+        "cacheRead": 23768,
+        "cacheWrite": 390
+      }
+    },
+    {
+      "id": "product-search",
+      "prompt": "Do we sell anything that's good for making biryani?",
+      "expected": "find_products",
+      "chosen": "find_products",
+      "widget": null,
+      "args": {
+        "description": "something for making biryani"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9693,
+      "tokens": {
+        "input": 162,
+        "output": 250,
+        "cacheRead": 23768,
+        "cacheWrite": 509
+      }
+    },
+    {
+      "id": "members",
+      "prompt": "Who are the members of my company and what are their roles?",
+      "expected": "list_company_members",
+      "chosen": "list_company_members",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 4180,
+      "tokens": {
+        "input": 161,
+        "output": 103,
+        "cacheRead": 23768,
+        "cacheWrite": 230
+      }
+    },
+    {
+      "id": "invite",
+      "prompt": "Add ali@example.com to my company as a member.",
+      "expected": "invite_member",
+      "chosen": "invite_member",
+      "widget": null,
+      "args": {
+        "email": "ali@example.com",
+        "role": "member"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6438,
+      "tokens": {
+        "input": 161,
+        "output": 166,
+        "cacheRead": 23768,
+        "cacheWrite": 304
+      }
+    },
+    {
+      "id": "remove",
+      "prompt": "Remove sara@example.com from my company.",
+      "expected": "remove_member",
+      "chosen": "remove_member",
+      "widget": null,
+      "args": {
+        "email": "sara@example.com"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 4335,
+      "tokens": {
+        "input": 159,
+        "output": 107,
+        "cacheRead": 23768,
+        "cacheWrite": 610
+      }
+    },
+    {
+      "id": "settings-read",
+      "prompt": "What currency do we report sales in?",
+      "expected": "get_company_settings",
+      "chosen": "get_company_settings",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 6094,
+      "tokens": {
+        "input": 156,
+        "output": 87,
+        "cacheRead": 23768,
+        "cacheWrite": 215
+      }
+    },
+    {
+      "id": "settings-write",
+      "prompt": "Change our reporting currency to USD.",
+      "expected": "update_company_settings",
+      "chosen": "update_company_settings",
+      "widget": null,
+      "args": {
+        "currency": "USD"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7521,
+      "tokens": {
+        "input": 158,
+        "output": 110,
+        "cacheRead": 23768,
+        "cacheWrite": 618
+      }
+    },
+    {
+      "id": "playbook-read",
+      "prompt": "What's our monthly sales target and do any orders need sign-off?",
+      "expected": "get_company_playbook",
+      "chosen": "get_company_playbook",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 7586,
+      "tokens": {
+        "input": 166,
+        "output": 248,
+        "cacheRead": 23768,
+        "cacheWrite": 351
+      }
+    },
+    {
+      "id": "playbook-write",
+      "prompt": "Set our monthly sales target to 800,000.",
+      "expected": "update_company_playbook",
+      "chosen": "update_company_playbook",
+      "widget": null,
+      "args": {
+        "monthly_sales_target": 800000
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6147,
+      "tokens": {
+        "input": 161,
+        "output": 111,
+        "cacheRead": 23768,
+        "cacheWrite": 636
+      }
+    },
+    {
+      "id": "import",
+      "prompt": "Import these old orders:",
+      "expected": "bulk_import_orders",
+      "chosen": "bulk_import_orders",
+      "widget": null,
+      "args": {
+        "csv": "order_number,order_date,customer,product,quantity,unit_price\nOLD-1,2025-03-01,Karachi Foods,Saffron 1g,2,900"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 12691,
+      "tokens": {
+        "input": 210,
+        "output": 298,
+        "cacheRead": 36031,
+        "cacheWrite": 524
+      }
+    },
+    {
+      "id": "report",
+      "prompt": "Build me a year-end sales report for 2026.",
+      "expected": "generate_sales_report or start_sales_report",
+      "chosen": "generate_sales_report",
+      "widget": "task-status",
+      "args": {
+        "year": 2026
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 25788,
+      "tokens": {
+        "input": 171,
+        "output": 623,
+        "cacheRead": 86062,
+        "cacheWrite": 1029
+      }
+    },
+    {
+      "id": "events",
+      "prompt": "Has anything happened recently, like new orders or hitting our target?",
+      "expected": "list_recent_events or list_orders or show_sales_dashboard",
+      "chosen": "list_recent_events",
+      "widget": null,
+      "args": {
+        "limit": 10
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6654,
+      "tokens": {
+        "input": 166,
+        "output": 386,
+        "cacheRead": 23768,
+        "cacheWrite": 609
+      }
+    },
+    {
+      "id": "companies",
+      "prompt": "Which companies do I belong to in Stockroom?",
+      "expected": "list_my_companies",
+      "chosen": "list_my_companies",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 5132,
+      "tokens": {
+        "input": 162,
+        "output": 123,
+        "cacheRead": 23768,
+        "cacheWrite": 245
+      }
+    },
+    {
+      "id": "import-status",
+      "prompt": "How is my latest order import going?",
+      "expected": "get_import_status",
+      "chosen": "get_import_status",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 10771,
+      "tokens": {
+        "input": 155,
+        "output": 274,
+        "cacheRead": 23768,
+        "cacheWrite": 510
+      }
+    },
+    {
+      "id": "dash-last-quarter",
+      "prompt": "How did we do last quarter?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "last_quarter",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "average_order_value",
+              "active_customers",
+              "target_progress"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "month",
+            "measure": "revenue"
+          },
+          {
+            "kind": "table",
+            "of": "top_products",
+            "limit": 5
+          },
+          {
+            "kind": "table",
+            "of": "top_customers",
+            "limit": 5
+          }
+        ],
+        "title": "Last quarter review"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9607,
+      "tokens": {
+        "input": 155,
+        "output": 773,
+        "cacheRead": 23768,
+        "cacheWrite": 793
+      }
+    },
+    {
+      "id": "dash-year-overview",
+      "prompt": "Give me an overview of how this year is going.",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_year",
+        "title": "Year to date",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "average_order_value",
+              "active_customers",
+              "target_progress"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "month",
+            "measure": "revenue"
+          },
+          {
+            "kind": "table",
+            "of": "top_products",
+            "limit": 5
+          },
+          {
+            "kind": "table",
+            "of": "top_customers",
+            "limit": 5
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10341,
+      "tokens": {
+        "input": 159,
+        "output": 744,
+        "cacheRead": 23768,
+        "cacheWrite": 861
+      }
+    },
+    {
+      "id": "dash-on-track",
+      "prompt": "Are we on track to hit our sales target this month?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_month",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "target_progress",
+              "revenue",
+              "orders"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "week",
+            "measure": "revenue"
+          }
+        ],
+        "title": "This month vs target"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9343,
+      "tokens": {
+        "input": 161,
+        "output": 387,
+        "cacheRead": 23768,
+        "cacheWrite": 588
+      }
+    },
+    {
+      "id": "dash-customer",
+      "prompt": "How is Karachi Foods doing this year?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_year",
+        "customer": "Karachi Foods",
+        "title": "Karachi Foods – this year",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "units",
+              "average_order_value"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "month",
+            "measure": "revenue"
+          },
+          {
+            "kind": "table",
+            "of": "top_products",
+            "limit": 5
+          },
+          {
+            "kind": "table",
+            "of": "recent_orders",
+            "limit": 5
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 11354,
+      "tokens": {
+        "input": 160,
+        "output": 829,
+        "cacheRead": 23768,
+        "cacheWrite": 876
+      }
+    },
+    {
+      "id": "dash-slowing",
+      "prompt": "Which products are slowing down compared with the quarter before? Show me on a dashboard.",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_quarter",
+        "panels": [
+          {
+            "kind": "table",
+            "of": "slowing_products",
+            "limit": 10
+          },
+          {
+            "kind": "chart",
+            "by": "product",
+            "measure": "revenue",
+            "limit": 10
+          },
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "units",
+              "orders"
+            ]
+          }
+        ],
+        "compare": true,
+        "title": "Slowing products vs previous quarter"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 11455,
+      "tokens": {
+        "input": 173,
+        "output": 840,
+        "cacheRead": 23768,
+        "cacheWrite": 884
+      }
+    },
+    {
+      "id": "dash-right-now",
+      "prompt": "What's going on right now? Are any imports or reports running?",
+      "expected": "show_sales_dashboard or get_import_status",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_month",
+        "panels": [
+          {
+            "kind": "activity",
+            "show": [
+              "imports",
+              "reports",
+              "draft",
+              "events"
+            ]
+          }
+        ],
+        "title": "What's happening now",
+        "compare": false
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 13341,
+      "tokens": {
+        "input": 163,
+        "output": 427,
+        "cacheRead": 23768,
+        "cacheWrite": 593
+      }
+    },
+    {
+      "id": "dash-last-month-tops",
+      "prompt": "Show me last month's numbers with our top customers and top products.",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "last_month",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "units",
+              "average_order_value",
+              "active_customers"
+            ]
+          },
+          {
+            "kind": "table",
+            "of": "top_customers",
+            "limit": 5
+          },
+          {
+            "kind": "table",
+            "of": "top_products",
+            "limit": 5
+          }
+        ],
+        "title": "Last month's numbers"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8572,
+      "tokens": {
+        "input": 164,
+        "output": 799,
+        "cacheRead": 23768,
+        "cacheWrite": 731
+      }
+    },
+    {
+      "id": "dash-month-vs-month",
+      "prompt": "Compare this month with last month in a few headline numbers.",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_month",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "units",
+              "average_order_value",
+              "active_customers"
+            ]
+          }
+        ],
+        "compare": true,
+        "title": "This month vs last month"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 9132,
+      "tokens": {
+        "input": 163,
+        "output": 418,
+        "cacheRead": 23768,
+        "cacheWrite": 483
+      }
+    },
+    {
+      "id": "dash-product-weekly",
+      "prompt": "How did Basmati Rice 5kg sell over the last 90 days, week by week?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "last_90_days",
+        "product": "Basmati Rice 5kg",
+        "title": "Basmati Rice 5kg – last 90 days",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "units",
+              "orders"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "week",
+            "measure": "units"
+          },
+          {
+            "kind": "chart",
+            "by": "week",
+            "measure": "revenue"
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10529,
+      "tokens": {
+        "input": 173,
+        "output": 704,
+        "cacheRead": 23768,
+        "cacheWrite": 718
+      }
+    },
+    {
+      "id": "dash-quarter",
+      "prompt": "Build me a sales dashboard for this quarter.",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_quarter",
+        "title": "This quarter's sales",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "average_order_value",
+              "active_customers",
+              "target_progress"
+            ]
+          },
+          {
+            "kind": "chart",
+            "by": "week",
+            "measure": "revenue"
+          },
+          {
+            "kind": "table",
+            "of": "top_products",
+            "limit": 5
+          },
+          {
+            "kind": "table",
+            "of": "top_customers",
+            "limit": 5
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 11263,
+      "tokens": {
+        "input": 162,
+        "output": 953,
+        "cacheRead": 23768,
+        "cacheWrite": 912
+      }
+    },
+    {
+      "id": "dash-last-year",
+      "prompt": "Who were our best customers last year, and how did revenue move month by month?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "last_year",
+        "title": "Last year: best customers and monthly revenue",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "revenue",
+              "orders",
+              "active_customers"
+            ]
+          },
+          {
+            "kind": "table",
+            "of": "top_customers",
+            "limit": 10
+          },
+          {
+            "kind": "chart",
+            "by": "month",
+            "measure": "revenue"
+          }
+        ]
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10215,
+      "tokens": {
+        "input": 167,
+        "output": 629,
+        "cacheRead": 23768,
+        "cacheWrite": 689
+      }
+    },
+    {
+      "id": "dash-aov",
+      "prompt": "Has our average order value gone up this year compared with last year?",
+      "expected": "show_sales_dashboard or answer_business_question",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_year",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "average_order_value",
+              "orders",
+              "revenue"
+            ]
+          }
+        ],
+        "compare": true,
+        "title": "Average order value: this year vs last year"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 10457,
+      "tokens": {
+        "input": 163,
+        "output": 632,
+        "cacheRead": 23768,
+        "cacheWrite": 526
+      }
+    },
+    {
+      "id": "dash-active",
+      "prompt": "How many customers bought from us in the last 30 days, and how does that compare with the 30 days before?",
+      "expected": "show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "last_30_days",
+        "panels": [
+          {
+            "kind": "kpis",
+            "metrics": [
+              "active_customers",
+              "orders",
+              "revenue"
+            ]
+          }
+        ],
+        "compare": true,
+        "title": "Active customers: last 30 days"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7149,
+      "tokens": {
+        "input": 176,
+        "output": 373,
+        "cacheRead": 23768,
+        "cacheWrite": 461
+      }
+    },
+    {
+      "id": "dash-draft-import",
+      "prompt": "Is my draft order still there, and has my last import finished?",
+      "expected": "show_sales_dashboard or view_draft or get_import_status",
+      "chosen": "view_draft",
+      "widget": null,
+      "args": {},
+      "pass": true,
+      "why": "ok",
+      "ms": 9760,
+      "tokens": {
+        "input": 163,
+        "output": 197,
+        "cacheRead": 23768,
+        "cacheWrite": 642
+      }
+    },
+    {
+      "id": "fixed-recent-orders",
+      "prompt": "Show me our 10 most recent orders.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "widget": "orders-table",
+      "args": {
+        "limit": 10
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 7802,
+      "tokens": {
+        "input": 159,
+        "output": 608,
+        "cacheRead": 23768,
+        "cacheWrite": 641
+      }
+    },
+    {
+      "id": "fixed-chart",
+      "prompt": "Just a bar chart of revenue by product for this year, please.",
+      "expected": "get_sales_summary or show_sales_dashboard",
+      "chosen": "show_sales_dashboard",
+      "widget": "dashboard",
+      "args": {
+        "period": "this_year",
+        "panels": [
+          {
+            "kind": "chart",
+            "by": "product",
+            "measure": "revenue",
+            "limit": 15
+          }
+        ],
+        "compare": false,
+        "title": "Revenue by product, this year"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 8971,
+      "tokens": {
+        "input": 165,
+        "output": 673,
+        "cacheRead": 23768,
+        "cacheWrite": 709
+      }
+    },
+    {
+      "id": "fixed-form",
+      "prompt": "I want to enter an order for Lahore Traders, but I'll pick the products myself.",
+      "expected": "open_order_form",
+      "chosen": "open_order_form",
+      "widget": "order-form",
+      "args": {
+        "customer": "Lahore Traders"
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6448,
+      "tokens": {
+        "input": 173,
+        "output": 102,
+        "cacheRead": 23768,
+        "cacheWrite": 267
+      }
+    },
+    {
+      "id": "fixed-report",
+      "prompt": "Build me a year-end sales report for 2026.",
+      "expected": "generate_sales_report or start_sales_report",
+      "chosen": "generate_sales_report",
+      "widget": "task-status",
+      "args": {
+        "year": 2026
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 23755,
+      "tokens": {
+        "input": 171,
+        "output": 750,
+        "cacheRead": 86182,
+        "cacheWrite": 1077
+      }
+    },
+    {
+      "id": "fixed-fact",
+      "prompt": "What were our top 3 products in October 2026?",
+      "expected": "answer_business_question or get_sales_summary or show_sales_dashboard",
+      "chosen": "answer_business_question",
+      "widget": null,
+      "args": {
+        "question": "top_products",
+        "month": "2026-10",
+        "limit": 3
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 6484,
+      "tokens": {
+        "input": 160,
+        "output": 277,
+        "cacheRead": 23768,
+        "cacheWrite": 356
+      }
+    },
+    {
+      "id": "fixed-customer-orders",
+      "prompt": "List the orders Quetta Wholesale placed this year.",
+      "expected": "list_orders",
+      "chosen": "list_orders",
+      "widget": "orders-table",
+      "args": {
+        "customer": "Quetta Wholesale",
+        "limit": 50
+      },
+      "pass": true,
+      "why": "ok",
+      "ms": 12226,
+      "tokens": {
+        "input": 164,
+        "output": 1310,
+        "cacheRead": 23768,
+        "cacheWrite": 1393
+      }
+    }
+  ]
+}

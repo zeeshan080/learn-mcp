@@ -1,0 +1,170 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Step 18: three environments in one file.
+  //   (top level)    local development and the tests only (`npm run dev`, `npm test`). Its IDs
+  //                  are deliberately not real, so a deploy without --env fails instead of
+  //                  touching staging or production data.
+  //   env.staging    learn-mcp-step-19-staging: every merge to main lands here first (CI).
+  //   env.production learn-mcp-step-19: only after the staging checks and a person's approval.
+  // Bindings, vars, queues and workflows are NOT inherited by an environment, so each one
+  // lists its own: its own sign-in database, cache, Neon databases, queues and report Workflow,
+  // and its own secrets. Nothing is shared between environments, so no company's data,
+  // sign-ins or settings can cross from staging to production or back.
+  "name": "learn-mcp-step-19-local",
+  "main": "src/index.ts",
+  // Step 19 was created on 2026-12-02, but the Workers runtime installed with this step's
+  // Wrangler supports dates up to 2026-11-30, so that is the newest date it can use.
+  // The day this step was created. No nodejs_compat flag: Node.js compatibility
+  // is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-30",
+  // Served only at its workers.dev address. No per-version preview addresses: sign-in is
+  // tied to one address (BETTER_AUTH_URL), and fewer public addresses means less to guard.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Lets you see each request's logs in the Cloudflare dashboard.
+  // Workers Logs (every console line, searchable in the dashboard) and, from step 17, traces:
+  // automatic spans for fetch, D1, KV, Durable Objects and queues. See OBSERVABILITY.md.
+  // persist: true keeps them in the dashboard (without it, a deploy can turn storage off).
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  // Better Auth's own database: users, sessions, companies, members and connected apps.
+  // Each step has its own: Better Auth encrypts its signing keys with this Worker's
+  // BETTER_AUTH_SECRET, so two Workers with different secrets can't share one.
+  // Only auth data goes here. Sales data lives in Neon, reached through Hyperdrive.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-19-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pools of warm connections to Neon, as the
+  // least-privilege stockroom_app role. Query caching is OFF (see NOTES.md): the company
+  // is set inside each transaction, which a cache can't see, so a cached answer could reach
+  // the wrong company. Locally, Wrangler uses CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+  // from the git-ignored .env file (the step-07-dev branch) instead.
+  // The tenant router (src/tenant-db.ts) picks one per company, from the tenants table:
+  //   HYPERDRIVE             the shared database (shared tier, row-level security)
+  //   HYPERDRIVE_ENTERPRISE  the enterprise company's own Neon project (dedicated tier)
+  // Locally, Wrangler reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING> from .env.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "00000000000000000000000000000001" }
+  ],
+  // Each company's settings, cached for 5 minutes under org:<orgId>:settings (tenantKey()).
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "00000000000000000000000000000000" }],
+  // Per-user state (step 11): one UserState Durable Object per user per company, named
+  // org:<orgId>:user:<userId> from the verified token. It holds the draft order and the
+  // write rate limit. Defined in this same Worker (src/user-state.ts), next to /mcp.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  // Creates the class the first time it's deployed. SQLite-backed objects are on every plan.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Background imports (step 12). bulk_import_orders sends batches to order-imports (this
+  // Worker is the producer) and the queue() handler in src/index.ts receives them (the consumer).
+  // The queue names carry the step number because each step is its own Worker.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-19-local-order-imports" },
+      // Step 15: events (order.created, sales.threshold_reached) and their webhook deliveries.
+      { "binding": "EVENTS", "queue": "learn-mcp-19-local-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-19-local-order-imports",
+        // Up to 5 messages (each up to 50 rows) per call, or whatever arrived within 2 seconds.
+        "max_batch_size": 5,
+        "max_batch_timeout": 2,
+        // A message that keeps failing (the database not answering) is tried 3 more times,
+        // with a growing delay set in the handler, then moved to the dead-letter queue.
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-19-local-order-imports-dlq"
+      },
+      // The dead-letter queue is read too: its handler marks those rows as failed, so the
+      // import still finishes and the person sees what to send again.
+      { "queue": "learn-mcp-19-local-order-imports-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 },
+      // Events: stored once, then one message per webhook delivery, each retried on its own
+      // (10s, 20s, 40s) and dead-lettered after 3 retries, as webhook senders conventionally do.
+      { "queue": "learn-mcp-19-local-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-19-local-events-dlq" },
+      { "queue": "learn-mcp-19-local-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 0 }
+    ]
+  },
+  // Durable jobs (step 13): the year-end sales report Workflow, defined in src/reports.ts
+  // and started by start_sales_report. Each run is one company's report for one year.
+  "workflows": [{ "name": "learn-mcp-19-local-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Workers AI, for embeddings (bge-m3, 1,024 numbers per text). Small daily use is free.
+  "ai": { "binding": "AI" },
+  // Step 18: this version's ID and tag, shown at /health (release checks, rollbacks).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Public settings. BETTER_AUTH_SECRET is a secret, set with `wrangler secret put`
+  // (and in .dev.vars locally), never here.
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:8787",
+    // Which embedder search uses. Tests set "test-hash" (deterministic, offline).
+    "EMBEDDER": "bge-m3",
+    // Step 16: per-tool scopes. "report" logs a missing scope; "enforce" refuses it (403).
+    // Rolled out as "report" first; switched to "enforce" on 1 Dec 2026, after the live logs
+    // showed Claude's and ChatGPT's tokens carrying sales:read and sales:write.
+    "SCOPE_MODE": "enforce",
+    "ENVIRONMENT": "local"
+  },
+  // Secrets are per environment too (`npx wrangler secret put NAME --env staging`):
+  //   both:          BETTER_AUTH_SECRET, CONFIRM_HMAC_KEY (different values in each)
+  //   staging only:  EVAL_TOKEN_SECRET, so CI can run the evals and the cross-tenant check there.
+  //                  Production never has it, so its /internal/eval-token always answers 404.
+  "env": {
+    // Staging: CI deploys every merge to main here, then runs the evals and the cross-tenant check.
+    "staging": {
+      "name": "learn-mcp-step-19-staging",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-auth-19-staging", "database_id": "9cbbe65a-b9e8-4e9d-a296-1f6bcf103a55", "migrations_dir": "migrations" }],
+      // Neon project learn-mcp-3 (shared) and learn-mcp-enterprise-3 (dedicated), branch step-19-staging.
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "83181a26e69c4afa80940bd3929247dd" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "4e7c29044f404fada8786f764eb124f4" }
+      ],
+      "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "2db9ff26100b41448fae7beb092c80bc" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "queues": {
+        "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-19-staging-order-imports" }, { "binding": "EVENTS", "queue": "learn-mcp-19-staging-events" }],
+        "consumers": [
+          { "queue": "learn-mcp-19-staging-order-imports", "max_batch_size": 5, "max_batch_timeout": 2, "max_retries": 3, "dead_letter_queue": "learn-mcp-19-staging-order-imports-dlq" },
+          { "queue": "learn-mcp-19-staging-order-imports-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 },
+          { "queue": "learn-mcp-19-staging-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-19-staging-events-dlq" },
+          { "queue": "learn-mcp-19-staging-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 0 }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-19-staging-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+      "ai": { "binding": "AI" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19-staging.zeeshan080.workers.dev", "EMBEDDER": "bge-m3", "SCOPE_MODE": "enforce", "ENVIRONMENT": "staging" }
+    },
+    // Production: deployed by CI only after staging passes and a person approves (GitHub environment "production").
+    "production": {
+      "name": "learn-mcp-step-19",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-auth-19-production", "database_id": "d90b3bde-7f18-418b-8517-6e21cd2c233a", "migrations_dir": "migrations" }],
+      // Neon project learn-mcp-3 (shared) and learn-mcp-enterprise-3 (dedicated), branch step-19-production.
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "5101d333ff784952b2bab0a7998a42f3" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "cf171c0430f54e03a3dca1a0820c6253" }
+      ],
+      "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "4b802104cca04840af12192505031711" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "queues": {
+        "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-19-production-order-imports" }, { "binding": "EVENTS", "queue": "learn-mcp-19-production-events" }],
+        "consumers": [
+          { "queue": "learn-mcp-19-production-order-imports", "max_batch_size": 5, "max_batch_timeout": 2, "max_retries": 3, "dead_letter_queue": "learn-mcp-19-production-order-imports-dlq" },
+          { "queue": "learn-mcp-19-production-order-imports-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 },
+          { "queue": "learn-mcp-19-production-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 3, "dead_letter_queue": "learn-mcp-19-production-events-dlq" },
+          { "queue": "learn-mcp-19-production-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 0 }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-19-production-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+      "ai": { "binding": "AI" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19.zeeshan080.workers.dev", "EMBEDDER": "bge-m3", "SCOPE_MODE": "enforce", "ENVIRONMENT": "production" }
+    }
+  }
+}

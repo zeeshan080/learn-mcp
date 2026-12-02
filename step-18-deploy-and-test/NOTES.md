@@ -39,15 +39,24 @@ What went wrong first:
 
 **Second run** (574b168): the new version answered at first, then a later check during the watch landed on the old version again and the script rolled back. While a split spreads, Cloudflare doesn't honour the version-override header on every request, so an answer from the old version says nothing about the new one. Fix: such answers are now skipped, and the release fails only on a real error or if fewer than 3 checks reach the new version. On staging: **11 checks passed** on the new version over 2 minutes, then 100%.
 
-**Third run:** _(result)_
+**Third run** (8eb1da8): **all green**. Test, staging (cross-tenant 6 of 6, evals 30 of 30), my approval (`ci_approve.png`), then production: the new version passed **18 checks** during a 3-minute 10% canary and went to 100% (`ci_cd_flow.png`). `/health` on production shows version `049dc2aa…`, tag `8eb1da8`.
 
 ## Practice rollback
 
-_(filled in after the practice)_
+On 2 December 2026, with the CLI, confirmed by `/health` each time:
+
+| Time | Action | Production served |
+| --- | --- | --- |
+| 21:32:35 | before | `049dc2aa…` (release 8eb1da8) |
+| 21:32:42 | `npx wrangler rollback --env production --message "practice rollback (step 18)"` | `6e8034db…` (release 42b39f0) by 21:32:49 |
+| | sign-in discovery 200, `/mcp` without a token 401 | still working |
+| 21:32:57 | `npx wrangler rollback 049dc2aa… --env production --message "practice over: back to release 8eb1da8"` | `049dc2aa…` by 21:33:03 |
+
+Each switch took about 7 to 14 seconds to reach every request. Both moves are recorded with their messages in the Worker's **Deployments** list. The pipeline also rolled back for real, twice, on its own (first and second runs above).
 
 ## Cross-client test plan
 
-_(results from TEST-PLAN.md in Claude and ChatGPT)_
+On production, in a new chat per app: **Claude** (claude.ai, BigMart, dedicated tier) and **ChatGPT** (my company, shared tier). The quick block of [TEST-PLAN.md](TEST-PLAN.md) (11 rows: sign-in and companies, orders table, chart, policy search, order form, create and cancel with confirmation, the report task, events, the skill, and isolation between the two companies) passed **in both apps**. Screenshots: `claude.png`, `claude_1.png`, `chatgpt.png`, `chatgpt_1.png`. Claude Desktop isn't available on Linux; it uses the same connector as claude.ai.
 
 ## Reflection
 

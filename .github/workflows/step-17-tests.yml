@@ -57,7 +57,8 @@ jobs:
             echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=$CONNECTOR"
             echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE=$CONNECTOR_ENT"
           } > .env
-          printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:8787\nCONFIRM_HMAC_KEY=%s\n' "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" > .dev.vars
+          # Throwaway values: `wrangler types` reads the names from here, and tests set their own.
+          printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:8787\nCONFIRM_HMAC_KEY=%s\nEVAL_TOKEN_SECRET=%s\n' "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" "$(openssl rand -base64 48 | tr -d '\n')" > .dev.vars
 
       - name: Type-check
         run: npm run typecheck

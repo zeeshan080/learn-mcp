@@ -26,7 +26,9 @@
 
 1. **Type-check failed** in 32 seconds: `wrangler types` takes the Worker's settings from `.dev.vars`, and the one CI writes lacked `EVAL_TOKEN_SECRET`. Fixed by writing a throwaway value for it in CI.
 2. **6 of 190 tests timed out** (60 s), all of them the ones with many database calls in a row (50-order imports, the draft order, 20 writes for the rate limit). GitHub's machines run in the **US**; the Neon test branches are in **Singapore**, so every round trip is about 4 times slower than from my laptop. Fixed by giving tests 4 minutes **on CI only** (`TEST_TIMEOUT_MS`); locally it stays 60 seconds.
-3. Earlier, the tests needed a Cloudflare login to start (the Workers AI binding opened a remote connection), which CI doesn't have. Fixed with `remoteBindings: false`; the tests use the offline test embedder anyway.
+3. Then **1 of 190** failed: the rate-limit test made 20 real write calls and expected the 21st to be refused, but on CI those 20 calls took over a minute, so the first ones had already left the one-minute window and the server (correctly) allowed the next. The test now fills the window directly in the user's Durable Object, so it no longer depends on how fast calls run.
+4. **Then green: 190 of 190 on GitHub Actions** (about 10 minutes), screenshot `ci.png`.
+5. Earlier, the tests needed a Cloudflare login to start (the Workers AI binding opened a remote connection), which CI doesn't have. Fixed with `remoteBindings: false`; the tests use the offline test embedder anyway.
 
 ## Eval results
 

@@ -136,7 +136,10 @@ describe("the write rate limit", () => {
 
   it(`allows ${WRITE_LIMIT} writes a minute, then refuses every write tool with when to retry, while reads still work`, async () => {
     const busy = await addUser("Busy", "test-w", "admin");
-    for (let i = 0; i < WRITE_LIMIT; i++) expect((await callTool("clear_draft", {}, busy)).isError).toBeFalsy();
+    // Fill this minute's window directly in the user's object, so the test doesn't depend on
+    // how fast 20 tool calls run (on CI they can take over a minute, and the window slides).
+    const stub = userState(env, busy);
+    for (let i = 0; i < WRITE_LIMIT; i++) expect(await stub.takeWrite()).toMatchObject({ allowed: true });
 
     // Every tool that changes something must be limited, including any added later.
     const tools = (await rpc("tools/list", {}, undefined, busy)).result.tools as { name: string; annotations?: { readOnlyHint?: boolean } }[];

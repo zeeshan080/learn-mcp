@@ -5,8 +5,9 @@
  *   2. Canary: send CANARY_PERCENT (default 10) of real traffic to it, the rest to the version
  *      that is live now.
  *   3. Watch it for CANARY_MINUTES (default 2), checking the NEW version directly (Cloudflare's
- *      version-override header) every 15 seconds: /health names it, sign-in discovery answers,
- *      and /mcp refuses a request without a token (401), as it must.
+ *      version-override header) every 10 seconds: /health names it, sign-in discovery answers,
+ *      and /mcp refuses a request without a token (401), as it must. Answers from the old
+ *      version (the split is still spreading) are skipped; at least 3 checks must reach the new one.
  *   4. All good: 100% to the new version. Any failure: 100% back to the old one, and exit 1.
  *
  * The first release of an environment (nothing live yet) is a plain `wrangler deploy`, which
@@ -123,11 +124,20 @@ async function main() {
   }
   if (!problem) console.log("The new version answers; watching it...");
 
+  // Watch. While a split spreads, Cloudflare doesn't honour the override on every request, so
+  // an answer from the OLD version says nothing about the new one: it's skipped, not counted.
+  // A real failure stops the release at once; so does the new version answering too few checks.
+  const MIN_GOOD_CHECKS = 3;
+  let good = problem ? 0 : 1;
   const until = Date.now() + CANARY_MINUTES * 60_000;
   while (!problem && Date.now() < until) {
-    await sleep(15_000);
-    problem = await healthy(id);
+    await sleep(10_000);
+    const result = await healthy(id);
+    if (result === null) good++;
+    else if (!result.startsWith(NOT_ROUTED_YET)) problem = result;
   }
+  if (!problem && good < MIN_GOOD_CHECKS) problem = `the new version answered only ${good} of the checks (at least ${MIN_GOOD_CHECKS} needed)`;
+  if (!problem) console.log(`The new version passed ${good} checks.`);
 
   if (problem) {
     wrangler("versions", "deploy", `${old}@100%`, "--yes", "--message", `automatic rollback of ${tag}: ${problem}`);

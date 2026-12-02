@@ -37,7 +37,9 @@ What went wrong first:
 
 **First run** (commit 53b2817): **test** green; **staging** green (gradual release, cross-tenant check 6 of 6, evals 30 of 30, $0.23); **production** waited for my approval, then **rolled itself back**: the release script's first check of the new version ran before Cloudflare had spread the new 10% split, so the old version answered and the script treated that as a failure. Production stayed on the working version the whole time, so the automatic rollback was tested for real, by accident. Fix: the script now waits up to 2 minutes for the new version to be reachable (retrying every 5 seconds) before judging it; real failures still roll back at once. Tested on staging, then pushed again.
 
-**Second run:** _(result)_
+**Second run** (574b168): the new version answered at first, then a later check during the watch landed on the old version again and the script rolled back. While a split spreads, Cloudflare doesn't honour the version-override header on every request, so an answer from the old version says nothing about the new one. Fix: such answers are now skipped, and the release fails only on a real error or if fewer than 3 checks reach the new version. On staging: **11 checks passed** on the new version over 2 minutes, then 100%.
+
+**Third run:** _(result)_
 
 ## Practice rollback
 

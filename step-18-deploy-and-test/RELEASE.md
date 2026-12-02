@@ -36,7 +36,7 @@ Local development (`npm run dev`, `npm test`) uses the `step-18-dev` branches an
 
 1. `wrangler versions upload`: the new code becomes a version that serves nothing yet.
 2. `wrangler versions deploy NEW@10% OLD@90%`: one request in ten goes to it.
-3. For `CANARY_MINUTES`, every 15 seconds, it checks the **new version directly** (the `Cloudflare-Workers-Version-Overrides` header): `/health` names it, sign-in discovery answers 200, `/mcp` without a token answers 401.
+3. It waits (up to 2 minutes) until the new version is reachable, then for `CANARY_MINUTES`, every 10 seconds, checks the **new version directly** (the `Cloudflare-Workers-Version-Overrides` header): `/health` names it, sign-in discovery answers 200, `/mcp` without a token answers 401. While the split spreads, some checks still land on the old version; those are skipped, and at least 3 must reach the new one.
 4. All good: `NEW@100%`. Any failure: `OLD@100%` (automatic rollback) and the job fails.
 
 What a version upload does **not** carry: new or changed bindings, queue consumers, the Workflow, Durable Object migrations, and secrets. Those go out with `npm run deploy:staging`, then (after checking staging) `npm run deploy:production`, which switches all traffic at once. Change a secret with `npx wrangler versions secret put NAME --env <env>` (it makes a new version you can roll out).

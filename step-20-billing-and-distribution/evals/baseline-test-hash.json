@@ -1,0 +1,7 @@
+{
+  "embedder": "test-hash",
+  "threshold": 0.25,
+  "foundInTop3": 7,
+  "correctAbstentions": 2,
+  "note": "Recorded 30 Nov 2026 from evals/retrieval.json (10 answerable, 2 off-topic). The test embedder only matches shared words, so it misses Q2, Q5 and Q8, which bge-m3 finds (10/10, 2/2 in evals/results-bge-m3.json). CI fails if either number drops."
+}

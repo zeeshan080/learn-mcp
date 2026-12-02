@@ -1,0 +1,15 @@
+# Copy this file to .dev.vars for local development. .dev.vars is ignored by git.
+# A long random string, e.g. from: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
+# Step 16: seals destructive-action confirmations (at least 32 bytes): openssl rand -base64 32
+CONFIRM_HMAC_KEY=replace-me-with-another-long-random-string
+# The local Worker's address, so sign-in redirects stay on your computer.
+BETTER_AUTH_URL=http://localhost:8787
+# Step 17: turns on the eval-only sign-in for npm run evals (at least 32 characters): openssl rand -base64 48
+# Leave it out to keep /internal/eval-token switched off.
+EVAL_TOKEN_SECRET=replace-me-with-a-long-random-string
+# Step 20: Stripe, TEST MODE ONLY (the server refuses a live key). Locally these can stay as
+# placeholders: the tests replace Stripe with a fake. For staging and production they are
+# Wrangler secrets, set by npm run stripe:setup (never committed).
+STRIPE_SECRET_KEY=sk_test_replace-me
+STRIPE_WEBHOOK_SECRET=whsec_replace-me

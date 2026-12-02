@@ -1,0 +1,283 @@
+{
+  "about": "Step 19: intent-driven UI. Each prompt names the tool (and so the widget) a good answer opens; for show_sales_dashboard, also the period and the panels it must include (a subset: extra panels are fine). Run with EVAL_SET=dashboard npm run evals.",
+  "prompts": [
+    {
+      "id": "dash-last-quarter",
+      "prompt": "How did we do last quarter?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "last_quarter",
+      "panels": [
+        {
+          "kind": "kpis",
+          "metrics": [
+            "revenue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dash-year-overview",
+      "prompt": "Give me an overview of how this year is going.",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "this_year",
+      "panels": [
+        {
+          "kind": "kpis"
+        }
+      ]
+    },
+    {
+      "id": "dash-on-track",
+      "prompt": "Are we on track to hit our sales target this month?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "this_month",
+      "panels": [
+        {
+          "kind": "kpis",
+          "metrics": [
+            "target_progress"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dash-customer",
+      "prompt": "How is Karachi Foods doing this year?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "this_year",
+      "args": {
+        "customer": "Karachi Foods"
+      },
+      "panels": [
+        {
+          "kind": "kpis"
+        }
+      ]
+    },
+    {
+      "id": "dash-slowing",
+      "prompt": "Which products are slowing down compared with the quarter before? Show me on a dashboard.",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "panels": [
+        {
+          "kind": "table",
+          "of": "slowing_products"
+        }
+      ]
+    },
+    {
+      "id": "dash-right-now",
+      "prompt": "What's going on right now? Are any imports or reports running?",
+      "expect": [
+        "show_sales_dashboard",
+        "get_import_status"
+      ],
+      "panels": [
+        {
+          "kind": "activity",
+          "show": [
+            "imports",
+            "reports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dash-last-month-tops",
+      "prompt": "Show me last month's numbers with our top customers and top products.",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "last_month",
+      "panels": [
+        {
+          "kind": "table",
+          "of": "top_customers"
+        },
+        {
+          "kind": "table",
+          "of": "top_products"
+        }
+      ]
+    },
+    {
+      "id": "dash-month-vs-month",
+      "prompt": "Compare this month with last month in a few headline numbers.",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "this_month",
+      "args": {
+        "compare": true
+      },
+      "panels": [
+        {
+          "kind": "kpis"
+        }
+      ]
+    },
+    {
+      "id": "dash-product-weekly",
+      "prompt": "How did Basmati Rice 5kg sell over the last 90 days, week by week?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "last_90_days",
+      "args": {
+        "product": "Basmati Rice 5kg"
+      },
+      "panels": [
+        {
+          "kind": "chart",
+          "by": "week"
+        }
+      ]
+    },
+    {
+      "id": "dash-quarter",
+      "prompt": "Build me a sales dashboard for this quarter.",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "this_quarter",
+      "panels": [
+        {
+          "kind": "kpis"
+        }
+      ]
+    },
+    {
+      "id": "dash-last-year",
+      "prompt": "Who were our best customers last year, and how did revenue move month by month?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "last_year",
+      "panels": [
+        {
+          "kind": "table",
+          "of": "top_customers"
+        },
+        {
+          "kind": "chart",
+          "by": "month"
+        }
+      ]
+    },
+    {
+      "id": "dash-aov",
+      "prompt": "Has our average order value gone up this year compared with last year?",
+      "expect": [
+        "show_sales_dashboard",
+        "answer_business_question"
+      ],
+      "period": "this_year",
+      "panels": [
+        {
+          "kind": "kpis",
+          "metrics": [
+            "average_order_value"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dash-active",
+      "prompt": "How many customers bought from us in the last 30 days, and how does that compare with the 30 days before?",
+      "expect": [
+        "show_sales_dashboard"
+      ],
+      "period": "last_30_days",
+      "panels": [
+        {
+          "kind": "kpis",
+          "metrics": [
+            "active_customers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dash-draft-import",
+      "prompt": "Is my draft order still there, and has my last import finished?",
+      "expect": [
+        "show_sales_dashboard",
+        "view_draft",
+        "get_import_status"
+      ],
+      "panels": [
+        {
+          "kind": "activity",
+          "show": [
+            "draft",
+            "imports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixed-recent-orders",
+      "prompt": "Show me our 10 most recent orders.",
+      "expect": [
+        "list_orders"
+      ],
+      "widget": "orders-table"
+    },
+    {
+      "id": "fixed-chart",
+      "prompt": "Just a bar chart of revenue by product for this year, please.",
+      "expect": [
+        "get_sales_summary",
+        "show_sales_dashboard"
+      ],
+      "widget": "sales-chart"
+    },
+    {
+      "id": "fixed-form",
+      "prompt": "I want to enter an order for Lahore Traders, but I'll pick the products myself.",
+      "expect": [
+        "open_order_form"
+      ],
+      "widget": "order-form"
+    },
+    {
+      "id": "fixed-report",
+      "prompt": "Build me a year-end sales report for 2026.",
+      "expect": [
+        "generate_sales_report",
+        "start_sales_report"
+      ],
+      "widget": "task-status"
+    },
+    {
+      "id": "fixed-fact",
+      "prompt": "What were our top 3 products in October 2026?",
+      "expect": [
+        "answer_business_question",
+        "get_sales_summary",
+        "show_sales_dashboard"
+      ]
+    },
+    {
+      "id": "fixed-customer-orders",
+      "prompt": "List the orders Quetta Wholesale placed this year.",
+      "expect": [
+        "list_orders"
+      ],
+      "args": {
+        "customer": "Quetta Wholesale"
+      },
+      "widget": "orders-table"
+    }
+  ]
+}

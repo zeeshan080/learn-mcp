@@ -1,0 +1,21 @@
+{
+  "profile": "premium",
+  "about": "Sales policies for a dedicated-tier retailer (BigMart). Discounts top out at 15%.",
+  "documents": [
+    {
+      "id": "discounts",
+      "title": "Discount policy",
+      "text": "1. A store manager may give a discount of up to 7% on any order without approval.\n2. A first order from a new customer may receive a discount of at most 15%, approved by the regional manager.\n3. No discount may ever exceed 15% of the order value.\n4. Loyalty-card customers get an extra 3% on every order, within the 15% limit.\n5. Discounts do not apply to Saffron, which is always sold at list price."
+    },
+    {
+      "id": "returns",
+      "title": "Returns policy",
+      "text": "1. Unopened goods may be returned within 30 days of purchase for a full refund.\n2. Opened goods may be returned within 7 days if the customer is not satisfied.\n3. Damaged goods are replaced free of charge when reported within 72 hours.\n4. Refunds are paid back to the original payment method.\n5. Saffron cannot be returned once opened."
+    },
+    {
+      "id": "credit-terms",
+      "title": "Credit terms",
+      "text": "1. Business customers may get 45 days' credit up to PKR 500,000.\n2. A customer with an invoice more than 30 days overdue gets no new credit until it is paid.\n3. Credit limits above PKR 500,000 need the finance director's approval."
+    }
+  ]
+}

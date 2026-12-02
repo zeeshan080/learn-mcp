@@ -1,0 +1,13 @@
+order_number,order_date,customer,product,quantity,unit_price
+LEGACY-101,2025-01-15,Karachi Foods,Saffron 1g,4,900
+LEGACY-101,2025-01-15,Karachi Foods,Basmati Rice 5kg,3,1400
+LEGACY-102,2025-02-03,Quetta Wholesale,Cooking Oil 5L,10,2600
+LEGACY-103,2025-02-20,"Peshawar Cash & Carry",Fine Atta 20kg,6,2900
+LEGACY-104,2025-03-08,Lahore Traders,Gold Bar,1,500000
+LEGACY-105,2025-03-12,Mystery Mart,Saffron 1g,2,900
+LEGACY-106,2025-13-01,Karachi Foods,Basmati Rice 5kg,2,1400
+LEGACY-107,2025-04-02,Sialkot Super Store,Basmati Rice 5kg,0,1400
+LEGACY-108,2025-04-18,Hyderabad Grocers,Saffron 1g,5,880
+LEGACY-109,2025-05-05,Bismillah Mart,Cooking Oil 5L,2,2550
+LEGACY-109,2025-05-05,Bismillah Mart,Unicorn Tea,1,300
+LEGACY-110,2025-06-21,Islamabad Fresh Mart,Fine Atta 20kg,4,2850

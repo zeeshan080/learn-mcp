@@ -1,0 +1,50 @@
+# Step 18 notes: deploying and testing
+
+**Live MCP server (production):** https://learn-mcp-step-18.zeeshan080.workers.dev/mcp
+Staging (used by CI): https://learn-mcp-step-18-staging.zeeshan080.workers.dev/mcp
+
+**Defence video:** _(link here)_
+
+## What I built
+
+Stockroom Sales now runs in two live environments, staging and production, released by a pipeline that tests first and deploys only after a person approves. Details in [RELEASE.md](RELEASE.md).
+
+- **Environments** (`wrangler.jsonc`): `env.staging` and `env.production`, each with its **own** sign-in database (D1), Neon databases (new projects `learn-mcp-3` and `learn-mcp-enterprise-3`, branches `step-18-staging` and `step-18-production`), Hyperdrive connections, settings cache, 4 queues, report Workflow and secrets. Nothing is shared, so no company's data, sign-ins or settings can cross between environments. The top level is local development only, with IDs that aren't real: a deploy that forgets `--env` fails instead of touching live data.
+- **Secrets per environment**: different `BETTER_AUTH_SECRET` and `CONFIRM_HMAC_KEY` in each. `EVAL_TOKEN_SECRET` exists on **staging only**, and production refuses the eval sign-in route whatever the secret (`ENVIRONMENT`), tested in `test/eval-token.test.ts`.
+- **CI/CD** (`.github/workflows/step-18-release.yml`): every push runs the tests; a push to main then releases to **staging**, runs the **cross-tenant check** on the live staging server and the **evals** (fails below 90%), and **waits for my approval** (GitHub environment `production`) before releasing to production. Each job reads only its own environment's secrets.
+- **Gradual release** (`scripts/release.ts`): uploads a new version, sends it 10% of traffic, checks that version directly (`/health`, sign-in discovery, `/mcp` 401) for a few minutes, then 100%, or rolls back automatically. A release with a Durable Object change falls back to a full deploy (a version upload can't apply it).
+- **Cross-tenant check on staging** (`scripts/smoke-tenants.ts`): eval company A creates an order with a unique note; company B can't see it or cancel it ("Your company has no order"); A can cancel it, so B was refused for the right reason.
+- **`/health`**: the environment and the Worker version that answered, used by the release checks and to confirm a rollback.
+- **Test plan** ([TEST-PLAN.md](TEST-PLAN.md)): every tool, widget and skill, in Claude and ChatGPT. **Release checklist** with rollback and what to watch: [RELEASE.md](RELEASE.md). [CHANGELOG.md](CHANGELOG.md) from version 1.18.0.
+
+### No custom domain
+
+Production uses its workers.dev address. With a domain on Cloudflare, it would be one line in `env.production` (`"routes": [{ "pattern": "mcp.example.com", "custom_domain": true }]`), plus `BETTER_AUTH_URL` changed to that address (sign-in and the token audience are tied to it), and the apps reconnected.
+
+## First release (2 December 2026)
+
+- Both environments migrated, given their own secrets and deployed. `/health`, sign-in discovery (200), login (200) and `/mcp` without a token (401) answered correctly on both.
+- The eval route: **200 on staging, 404 on production**, even with the staging secret.
+- On staging: **cross-tenant check 6 of 6**, **evals 30 of 30** ($0.20).
+
+What went wrong first:
+1. The first release tried a gradual rollout and Cloudflare refused it: setting the secrets had already created an empty first version, so the script thought something was live, but a version upload can't create the Durable Object class. The script now falls back to a full deploy whenever a Durable Object change is pending.
+2. My cross-tenant script sent `lines` instead of `items` to `create_order`; the server's input check refused it with a clear message.
+3. The first eval run was refused at sign-in once on the fresh server and passed on every run after; the cross-tenant script now asks for its two tokens one after the other.
+4. My shell already had an unrelated `STOCKROOM_ENV=dev`, which my new guard read; the guard's setting is now called `LEARN_MCP_TARGET`.
+
+## Pipeline run
+
+_(filled in after the first push: test, staging, approval, production)_
+
+## Practice rollback
+
+_(filled in after the practice)_
+
+## Cross-client test plan
+
+_(results from TEST-PLAN.md in Claude and ChatGPT)_
+
+## Reflection
+
+_(three lines in my own words: Learned, Hard, Next on my own)_

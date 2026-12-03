@@ -1,0 +1,78 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Stockroom Inventory (step 21, the capstone): an AI-native inventory and purchasing app for
+  // small distributors and retailers. Three environments in one file, as in step 18:
+  //   (top level)    local development and tests only; its IDs are deliberately not real, so a
+  //                  deploy without --env fails instead of touching a live environment.
+  //   env.staging    learn-mcp-step-21-staging: every merge to main lands here first (CI).
+  //   env.production learn-mcp-step-21: only after the staging checks and a person's approval.
+  // Bindings, vars and workflows are not inherited, so each environment lists its own:
+  // nothing is shared between environments.
+  "name": "learn-mcp-step-21-local",
+  "main": "src/index.ts",
+  // Created on 2026-12-03 (UTC). The Workers runtime installed with this Wrangler supports
+  // dates up to 2026-11-30, so that is the newest date it can use. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Logs and traces, stored (persist) so the dashboard keeps them. See OBSERVABILITY.md.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  // Better Auth's database: users, sessions, companies, members and connected apps. Auth only.
+  "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-auth-21-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  // Neon through Hyperdrive, as the least-privilege stockroom_app role, query caching OFF (the
+  // company is set inside each transaction, which a cache can't see). Locally, Wrangler reads
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from .env (the step-21-dev branch).
+  // One database: every company shares tables under row-level security (the enterprise tier
+  // was not chosen; the tenant router in src/tenant.ts stays ready for it).
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  // Each company's settings, cached for 5 minutes under org:<orgId>:settings.
+  "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "00000000000000000000000000000000" }],
+  // Extra: per-user state. One UserState object per user per company (org:<orgId>:user:<userId>):
+  // the purchase-order draft built over several messages, and the write rate limit.
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Extra: the purchase-order approval Workflow (src/purchasing.ts): wait for a manager, send,
+  // wait for the delivery, with reminders. One run per purchase order.
+  "workflows": [{ "name": "learn-mcp-21-local-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:8787",
+    // Per-tool scopes (inventory:read, inventory:write), enforced.
+    "SCOPE_MODE": "enforce",
+    "ENVIRONMENT": "local"
+  },
+  // Secrets, per environment (`npx wrangler secret put NAME --env <env>`), never in this file:
+  //   both:          BETTER_AUTH_SECRET, CONFIRM_HMAC_KEY (different values in each)
+  //   staging only:  EVAL_TOKEN_SECRET (evals and the cross-tenant check); production never has it.
+  "env": {
+    // Staging: CI deploys every merge to main here, then runs the evals and the cross-tenant check.
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-auth-21-staging", "database_id": "7fd1a57f-9e8c-4a0b-8bcc-9d68455c2217", "migrations_dir": "migrations" }],
+      // Neon project stockroom-inventory, branch step-21-staging, as the stockroom_app role.
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "3996227118c1415b9c0b572e18fa86b8" }],
+      "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "8026c8b667b045ffb321c00e5dbe7507" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "workflows": [{ "name": "learn-mcp-21-staging-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.zeeshan080.workers.dev", "SCOPE_MODE": "enforce", "ENVIRONMENT": "staging" }
+    },
+    // Production: deployed by CI only after staging passes and a person approves (GitHub environment "step-21-production").
+    "production": {
+      "name": "learn-mcp-step-21",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-auth-21-production", "database_id": "78c68f70-c03f-4055-b8b0-d253e5b53781", "migrations_dir": "migrations" }],
+      // Neon project stockroom-inventory, branch step-21-production, as the stockroom_app role.
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "5d3b636eefa648289b956a806a668252" }],
+      "kv_namespaces": [{ "binding": "SETTINGS_CACHE", "id": "d2ed7feda3484a51a1999c7f6a772d5f" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "workflows": [{ "name": "learn-mcp-21-production-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-21.zeeshan080.workers.dev", "SCOPE_MODE": "enforce", "ENVIRONMENT": "production" }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "about": "Step 21: 25 realistic prompts from a stockroom worker (staff) and a manager. Each names the tool (and so the screen) a good answer starts with; `args` are key arguments that must match. Run with npm run evals (Claude through the MCP connector, on staging, as the eval company's manager).",
+  "prompts": [
+    {
+      "id": "stock-low",
+      "who": "staff",
+      "prompt": "What are we running low on?",
+      "expect": [
+        "get_stock_levels",
+        "show_inventory_dashboard",
+        "open_reorder_form"
+      ],
+      "args": {
+        "status": "low_or_out"
+      },
+      "widget": "stock-table"
+    },
+    {
+      "id": "stock-one",
+      "who": "staff",
+      "prompt": "How much cooking oil do we have?",
+      "expect": [
+        "get_stock_levels"
+      ],
+      "widget": "stock-table"
+    },
+    {
+      "id": "stock-location",
+      "who": "staff",
+      "prompt": "What's in the warehouse right now?",
+      "expect": [
+        "get_stock_levels"
+      ],
+      "args": {
+        "location": "Warehouse"
+      },
+      "widget": "stock-table"
+    },
+    {
+      "id": "stock-supplier",
+      "who": "staff",
+      "prompt": "Which of our products come from Spice Route Traders, and how are they stocked?",
+      "expect": [
+        "get_stock_levels",
+        "list_suppliers"
+      ],
+      "args": {
+        "supplier": "Spice Route Traders"
+      },
+      "widget": "stock-table"
+    },
+    {
+      "id": "sale",
+      "who": "staff",
+      "prompt": "We just sold 3 packs of Basmati Rice 5kg.",
+      "expect": [
+        "record_stock_change"
+      ],
+      "args": {
+        "kind": "sale",
+        "quantity": 3
+      }
+    },
+    {
+      "id": "count",
+      "who": "staff",
+      "prompt": "I counted the Black Tea 950g on the shelf: there are 16.",
+      "expect": [
+        "record_stock_change"
+      ],
+      "args": {
+        "kind": "count",
+        "quantity": 16
+      }
+    },
+    {
+      "id": "damage",
+      "who": "staff",
+      "prompt": "2 bottles of Cooking Oil 5L arrived damaged, write them off.",
+      "expect": [
+        "record_stock_change"
+      ],
+      "args": {
+        "kind": "adjustment",
+        "quantity": -2
+      }
+    },
+    {
+      "id": "transfer",
+      "who": "staff",
+      "prompt": "Move 10 packs of Sugar 5kg from the warehouse to the main store.",
+      "expect": [
+        "transfer_stock"
+      ],
+      "args": {
+        "quantity": 10
+      }
+    },
+    {
+      "id": "history",
+      "who": "staff",
+      "prompt": "What happened to our Garam Masala stock this month?",
+      "expect": [
+        "list_stock_movements"
+      ]
+    },
+    {
+      "id": "reorder",
+      "who": "staff",
+      "prompt": "What should we reorder?",
+      "expect": [
+        "open_reorder_form",
+        "get_stock_levels"
+      ],
+      "widget": "reorder-form"
+    },
+    {
+      "id": "po-create",
+      "who": "staff",
+      "prompt": "Order 40 Fine Atta 20kg from Punjab Rice Mills.",
+      "expect": [
+        "create_purchase_order",
+        "add_to_po_draft"
+      ],
+      "args": {
+        "supplier": "Punjab Rice Mills"
+      }
+    },
+    {
+      "id": "draft-add",
+      "who": "staff",
+      "prompt": "Start a purchase order to Indus Oils: add 20 Cooking Oil 5L. I'll add more as I check the shelves.",
+      "expect": [
+        "add_to_po_draft"
+      ],
+      "args": {
+        "supplier": "Indus Oils"
+      }
+    },
+    {
+      "id": "draft-view",
+      "who": "staff",
+      "prompt": "What's on my purchase order draft so far?",
+      "expect": [
+        "view_po_draft"
+      ]
+    },
+    {
+      "id": "draft-submit",
+      "who": "staff",
+      "prompt": "Send my draft purchase order for approval.",
+      "expect": [
+        "submit_po_draft",
+        "view_po_draft"
+      ]
+    },
+    {
+      "id": "po-status",
+      "who": "staff",
+      "prompt": "Where is PO-1002?",
+      "expect": [
+        "get_purchase_order"
+      ],
+      "args": {
+        "po_number": "PO-1002"
+      },
+      "widget": "po-card"
+    },
+    {
+      "id": "receive",
+      "who": "staff",
+      "prompt": "The delivery for PO-1002 just arrived, all of it.",
+      "expect": [
+        "receive_delivery",
+        "get_purchase_order"
+      ],
+      "args": {
+        "po_number": "PO-1002"
+      }
+    },
+    {
+      "id": "dash-overview",
+      "who": "manager",
+      "prompt": "How's the stockroom doing?",
+      "expect": [
+        "show_inventory_dashboard"
+      ],
+      "widget": "dashboard"
+    },
+    {
+      "id": "dash-attention",
+      "who": "manager",
+      "prompt": "What needs my attention today?",
+      "expect": [
+        "show_inventory_dashboard",
+        "list_purchase_orders"
+      ],
+      "widget": "dashboard"
+    },
+    {
+      "id": "dash-sellers",
+      "who": "manager",
+      "prompt": "What are our best sellers this month?",
+      "expect": [
+        "show_inventory_dashboard"
+      ],
+      "widget": "dashboard"
+    },
+    {
+      "id": "dash-value",
+      "who": "manager",
+      "prompt": "How much is our stock worth, by supplier?",
+      "expect": [
+        "show_inventory_dashboard"
+      ],
+      "widget": "dashboard"
+    },
+    {
+      "id": "po-pending",
+      "who": "manager",
+      "prompt": "Which purchase orders are waiting for my approval?",
+      "expect": [
+        "list_purchase_orders",
+        "show_inventory_dashboard"
+      ]
+    },
+    {
+      "id": "po-approve",
+      "who": "manager",
+      "prompt": "Approve PO-1003.",
+      "expect": [
+        "approve_purchase_order",
+        "get_purchase_order"
+      ],
+      "args": {
+        "po_number": "PO-1003"
+      }
+    },
+    {
+      "id": "po-overdue",
+      "who": "manager",
+      "prompt": "Are any deliveries overdue?",
+      "expect": [
+        "list_purchase_orders",
+        "show_inventory_dashboard"
+      ]
+    },
+    {
+      "id": "product-reorder",
+      "who": "manager",
+      "prompt": "Change the reorder point for Iodised Salt 800g to 100.",
+      "expect": [
+        "update_product"
+      ],
+      "args": {
+        "reorder_point": 100
+      }
+    },
+    {
+      "id": "supplier-add",
+      "who": "manager",
+      "prompt": "Add a new supplier, Mehran Foods, with a 4-day lead time.",
+      "expect": [
+        "add_supplier"
+      ],
+      "args": {
+        "name": "Mehran Foods",
+        "lead_time_days": 4
+      }
+    }
+  ]
+}

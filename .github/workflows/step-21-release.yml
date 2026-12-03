@@ -1,0 +1,155 @@
+# Step 21: test, release to staging, check staging, then release to production after approval.
+#
+#   push / pull request ─► test (the tests on the step-21-dev branch)
+#   push to main only   ─► staging: migrate, gradual release, cross-tenant check, evals
+#                       ─► production: WAITS for a person to approve (GitHub environment
+#                          "step-21-production", Settings → Environments), then migrate and release.
+#
+# Secrets (Settings → Secrets and variables → Actions). Never printed, never in the repo.
+#   Repository:   STEP21_OWNER_DATABASE_URL, STEP21_CONNECTOR_URL           (the test branch)
+#                 CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID             (deploys)
+#                 ANTHROPIC_API_KEY                                        (evals: 50 prompts, ~$0.46 a run)
+#   Environment "step-21-staging":     OWNER_DATABASE_URL, EVAL_TOKEN_SECRET
+#   Environment "step-21-production":  OWNER_DATABASE_URL
+# The same secret names hold different values in each environment, so a job can only ever
+# reach its own environment's databases.
+name: step-21 release
+
+# Notes and screenshots (.md, .png) don't start a release: nothing that runs has changed.
+on:
+  push:
+    branches: [main]
+    paths: ["step-21-capstone-mcp-app/**", "!step-21-capstone-mcp-app/**/*.md", "!step-21-capstone-mcp-app/**/*.png", ".github/workflows/step-21-release.yml"]
+  pull_request:
+    paths: ["step-21-capstone-mcp-app/**", "!step-21-capstone-mcp-app/**/*.md", "!step-21-capstone-mcp-app/**/*.png", ".github/workflows/step-21-release.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  # One release at a time, and never cancel one halfway (a half-finished rollout is worse).
+  group: step-21-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+
+      - name: Write the test settings (from secrets, never printed)
+        env:
+          OWNER: ${{ secrets.STEP21_OWNER_DATABASE_URL }}
+          CONNECTOR: ${{ secrets.STEP21_CONNECTOR_URL }}
+        run: |
+          for v in OWNER CONNECTOR; do
+            if [ -z "${!v}" ]; then echo "::error::The GitHub secret for $v is not set (see the top of this workflow)."; exit 1; fi
+          done
+          {
+            echo "OWNER_DATABASE_URL=$OWNER"
+            echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=$CONNECTOR"
+          } > .env
+          # Throwaway values: `wrangler types` reads the names from here, and tests set their own.
+          printf 'BETTER_AUTH_SECRET=%s\nBETTER_AUTH_URL=http://localhost:8787\nCONFIRM_HMAC_KEY=%s\nEVAL_TOKEN_SECRET=%s\n' "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" "$(openssl rand -base64 48 | tr -d '\n')" > .dev.vars
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests (unit, integration over MCP, cross-tenant suite)
+        # 4 minutes a test here (60 seconds locally): the runner is in the US, the database in Singapore.
+        env:
+          TEST_TIMEOUT_MS: "240000"
+        run: npm test
+
+  staging:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: step-21-staging
+      url: https://learn-mcp-step-21-staging.zeeshan080.workers.dev/health
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OWNER_DATABASE_URL: ${{ secrets.OWNER_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+
+      - name: Migrate the sign-in database (D1, staging)
+        run: npm run auth:migrate:staging
+      - name: Migrate the inventory database (Neon, staging)
+        run: npm run db:migrate:staging
+
+      - name: Gradual release to staging (10% canary, then 100%, or automatic rollback)
+        env:
+          CANARY_MINUTES: "1"
+        run: npm run release -- staging
+
+      - name: Cross-tenant check on the live staging server (company B can't read A's order or touch A's stock)
+        env:
+          EVAL_TOKEN_SECRET: ${{ secrets.EVAL_TOKEN_SECRET }}
+        run: npm run smoke:tenants
+
+      - name: Evals against staging (Claude picks the right tool; blocks the release below 90%)
+        env:
+          EVAL_TOKEN_SECRET: ${{ secrets.EVAL_TOKEN_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run evals
+
+      - name: Keep the eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: step-21-capstone-mcp-app/evals/results-*
+          if-no-files-found: ignore
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The "step-21-production" environment requires a reviewer's approval, so this job waits here.
+    environment:
+      name: step-21-production
+      url: https://learn-mcp-step-21.zeeshan080.workers.dev/health
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OWNER_DATABASE_URL: ${{ secrets.OWNER_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+
+      - name: Migrate the sign-in database (D1, production)
+        run: npm run auth:migrate:production
+      - name: Migrate the inventory database (Neon, production)
+        run: npm run db:migrate:production
+
+      - name: Gradual release to production (10% canary for 3 minutes, then 100%, or automatic rollback)
+        env:
+          CANARY_MINUTES: "3"
+        run: npm run release -- production

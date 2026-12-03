@@ -1,0 +1,10 @@
+# Copy this file to .dev.vars for local development. .dev.vars is ignored by git.
+# A long random string, e.g. from: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me
+# Seals confirmations of destructive actions (at least 32 bytes): openssl rand -base64 32
+CONFIRM_HMAC_KEY=replace-me
+# The local Worker's address, so sign-in redirects stay on your computer.
+BETTER_AUTH_URL=http://localhost:8787
+# Turns on the eval-only sign-in for npm run evals and the cross-tenant check (at least 32
+# characters): openssl rand -base64 48. Leave it out to keep /internal/eval-token switched off.
+EVAL_TOKEN_SECRET=replace-me
